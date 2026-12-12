@@ -1,969 +1,2766 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Alkanz — Gate Pass Generator</title>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
-<style>
-  :root{
-    --navy:#122741;
-    --navy-2:#1b3654;
-    --steel:#5b7186;
-    --steel-light:#eef2f5;
-    --line:#d7dee4;
-    --accent:#c98a2c;
-    --accent-2:#2f7a52;
-    --paper:#ffffff;
-    --ink:#1c2733;
-    --ink-soft:#5c6b78;
-    --danger:#a8402f;
-    --radius:6px;
-    font-family: 'Segoe UI', Tahoma, Arial, sans-serif;
-  }
-  *{box-sizing:border-box;}
-  body{
-    margin:0;
-    background: var(--steel-light);
-    color:var(--ink);
-    padding:24px;
-  }
-  .app{
-    max-width:1200px;
-    margin:0 auto;
-    display:grid;
-    grid-template-columns: 380px 1fr;
-    gap:24px;
-    align-items:start;
-  }
-  @media (max-width: 940px){
-    .app{grid-template-columns: 1fr;}
-  }
-
-  /* ---------- FORM PANEL ---------- */
-  .panel{
-    background:var(--paper);
-    border:1px solid var(--line);
-    border-radius:var(--radius);
-    padding:20px;
-  }
-  .panel h2{
-    margin:0 0 4px 0;
-    font-size:15px;
-    letter-spacing:.04em;
-    text-transform:uppercase;
-    color:var(--navy);
-    border-bottom:2px solid var(--navy);
-    padding-bottom:8px;
-  }
-  .panel .sub{
-    font-size:11px;
-    color:var(--ink-soft);
-    margin-bottom:14px;
-  }
-  fieldset{
-    border:none;
-    padding:0;
-    margin:0 0 16px 0;
-  }
-  legend{
-    font-size:11px;
-    font-weight:700;
-    letter-spacing:.05em;
-    text-transform:uppercase;
-    color:var(--accent);
-    margin-bottom:8px;
-    padding:0;
-  }
-  label{
-    display:block;
-    font-size:11.5px;
-    font-weight:600;
-    color:var(--ink-soft);
-    margin:10px 0 4px;
-  }
-  input[type=text], input[type=number], input[type=time], input[type=date], select{
-    width:100%;
-    padding:8px 9px;
-    border:1px solid var(--line);
-    border-radius:4px;
-    font-size:13px;
-    font-family:inherit;
-    color:var(--ink);
-    background:#fff;
-  }
-  input:focus, select:focus{
-    outline:2px solid var(--navy-2);
-    outline-offset:1px;
-    border-color:var(--navy-2);
-  }
-  .row2{display:grid; grid-template-columns:1fr 1fr; gap:10px;}
-  .hint{
-    font-size:10.5px;
-    color:var(--ink-soft);
-    margin-top:4px;
-  }
-  .calc-box{
-    margin-top:10px;
-    background:var(--steel-light);
-    border:1px dashed var(--steel);
-    border-radius:4px;
-    padding:10px 12px;
-    font-size:12.5px;
-    line-height:1.6;
-  }
-  .calc-box b{color:var(--navy);}
-
-  /* items table editor */
-  .item-row{
-    display:grid;
-    grid-template-columns: .9fr 1.1fr 55px 95px 28px;
-    gap:6px;
-    margin-bottom:6px;
-    align-items:center;
-  }
-  .item-row input, .item-row select{padding:6px 7px; font-size:12px;}
-  .item-row button{
-    border:none;
-    background:var(--danger);
-    color:#fff;
-    border-radius:4px;
-    width:26px; height:26px;
-    cursor:pointer;
-    font-size:14px;
-    line-height:1;
-  }
-  .add-row-btn{
-    width:100%;
-    padding:7px;
-    border:1px dashed var(--steel);
-    background:#fff;
-    color:var(--navy);
-    border-radius:4px;
-    font-size:12px;
-    font-weight:600;
-    cursor:pointer;
-    margin-top:2px;
-  }
-  .add-row-btn:hover{background:var(--steel-light);}
-
-  .col-labels{
-    display:grid;
-    grid-template-columns: .9fr 1.1fr 55px 95px 28px;
-    gap:6px;
-    font-size:10px;
-    color:var(--ink-soft);
-    text-transform:uppercase;
-    letter-spacing:.03em;
-    margin-bottom:4px;
-  }
-
-  .generate-btn{
-    width:100%;
-    padding:13px;
-    margin-top:6px;
-    background:var(--navy);
-    color:#fff;
-    border:none;
-    border-radius:5px;
-    font-size:14px;
-    font-weight:700;
-    letter-spacing:.03em;
-    cursor:pointer;
-  }
-  .generate-btn:hover{background:var(--navy-2);}
-  .verify-line{
-    display:flex;
-    gap:8px;
-    align-items:flex-start;
-    background:#fdf6ea;
-    border:1px solid #eddcb2;
-    border-radius:4px;
-    padding:10px;
-    font-size:12px;
-    margin-top:14px;
-    color:#6b4e15;
-  }
-  .verify-line input{width:16px; height:16px; margin-top:2px;}
-
-  .qty-check{
-    margin-top:8px;
-    padding:8px 10px;
-    border-radius:4px;
-    font-size:11.5px;
-    font-weight:700;
-  }
-  .qty-check.ok{background:#e7f4ec; color:#215c3b; border:1px solid #b9e0c6;}
-  .qty-check.bad{background:#fbeae7; color:#8a3020; border:1px solid #f0c3ba;}
-  .qty-check.neutral{background:var(--steel-light); color:var(--ink-soft); border:1px solid var(--line);}
-
-  /* ---------- PREVIEW / PRINT PANEL ---------- */
-  .preview-wrap{
-    background:var(--paper);
-    border:1px solid var(--line);
-    border-radius:var(--radius);
-    padding:20px;
-  }
-  .preview-toolbar{
-    display:flex;
-    justify-content:space-between;
-    align-items:center;
-    margin-bottom:16px;
-  }
-  .preview-toolbar h2{
-    margin:0;
-    font-size:15px;
-    color:var(--navy);
-    text-transform:uppercase;
-    letter-spacing:.04em;
-  }
-  #pdfBtn{
-    background:var(--accent-2);
-    color:#fff;
-    border:none;
-    padding:10px 18px;
-    border-radius:5px;
-    font-weight:700;
-    font-size:13px;
-    cursor:pointer;
-  }
-  #pdfBtn:hover{background:#255f40;}
-  #pdfBtn:disabled{background:#9fb8ab; cursor:wait;}
-
-  /* ===== the actual gate pass sheet ===== */
-  #passSheet{
-    width:100%;
-    max-width:780px;
-    margin:0 auto;
-    background:#fff;
-    color:var(--ink);
-    border:1px solid var(--line);
-    padding:26px 30px 22px;
-    font-size:12.5px;
-  }
-  .gp-topband{
-    height:6px;
-    background: linear-gradient(90deg, var(--navy) 0%, var(--navy) 60%, var(--accent) 60%, var(--accent) 100%);
-    margin:-26px -30px 18px;
-  }
-  .gp-header{
-    display:flex;
-    justify-content:space-between;
-    align-items:flex-start;
-    border-bottom:2px solid var(--navy);
-    padding-bottom:12px;
-    margin-bottom:14px;
-  }
-  .gp-brand{
-    display:flex;
-    gap:12px;
-    align-items:center;
-  }
-  .gp-logo{
-    width:60px;
-    height:64px;
-    flex-shrink:0;
-    display:flex;
-    align-items:center;
-    justify-content:center;
-  }
-  .gp-logo img{
-    width:100%;
-    height:100%;
-    object-fit:contain;
-  }
-  .gp-brand-text .co-name{
-    font-size:16px;
-    font-weight:800;
-    color:var(--navy);
-    line-height:1.15;
-  }
-  .gp-brand-text .co-sub{
-    font-size:10.5px;
-    color:var(--ink-soft);
-    margin-top:2px;
-  }
-  .gp-title{
-    text-align:right;
-  }
-  .gp-title .tag{
-    display:inline-block;
-    background:var(--navy);
-    color:#fff;
-    font-size:13.5px;
-    font-weight:800;
-    letter-spacing:.08em;
-    padding:5px 14px;
-    border-radius:3px;
-  }
-  .gp-title .meta{
-    margin-top:6px;
-    font-size:10.5px;
-    color:var(--ink-soft);
-  }
-  .gp-title .meta b{color:var(--ink);}
-
-  .gp-grid{
-    display:grid;
-    grid-template-columns:1fr 1fr;
-    gap:0 22px;
-    margin-bottom:14px;
-  }
-  .gp-section-title{
-    font-size:10px;
-    font-weight:800;
-    letter-spacing:.06em;
-    text-transform:uppercase;
-    color:var(--accent);
-    border-bottom:1px solid var(--line);
-    padding-bottom:3px;
-    margin-bottom:8px;
-  }
-  .kv{
-    display:flex;
-    justify-content:space-between;
-    padding:4px 0;
-    border-bottom:1px dotted var(--line);
-    font-size:12px;
-  }
-  .kv span:first-child{color:var(--ink-soft);}
-  .kv span:last-child{font-weight:700; text-align:right;}
-
-  .gp-eta{
-    background:var(--steel-light);
-    border:1px solid var(--line);
-    border-radius:5px;
-    padding:10px 12px;
-    margin:4px 0 14px;
-    display:flex;
-    justify-content:space-between;
-    flex-wrap:wrap;
-    gap:6px 18px;
-    font-size:11.5px;
-  }
-  .gp-eta div b{display:block; font-size:13px; color:var(--navy);}
-
-  table.items{
-    width:100%;
-    border-collapse:collapse;
-    margin-bottom:10px;
-    font-size:11.5px;
-  }
-  table.items th{
-    background:var(--navy);
-    color:#fff;
-    text-align:left;
-    padding:6px 8px;
-    font-size:10px;
-    text-transform:uppercase;
-    letter-spacing:.03em;
-  }
-  table.items td{
-    padding:6px 8px;
-    border-bottom:1px solid var(--line);
-  }
-  table.items tr:nth-child(even) td{background:#f8fafb;}
-  .qc-pill{
-    display:inline-block;
-    padding:1px 8px;
-    border-radius:9px;
-    font-size:10px;
-    font-weight:700;
-  }
-  .qc-pill.pass{background:#e7f4ec; color:#215c3b;}
-  .qc-pill.damaged{background:#fdf1e0; color:#8a5a10;}
-  .qc-pill.reject{background:#fbeae7; color:#8a3020;}
-  .items-total{
-    display:flex;
-    justify-content:flex-end;
-    gap:20px;
-    font-size:12.5px;
-    margin-bottom:16px;
-    padding-top:6px;
-    border-top:1px solid var(--line);
-  }
-  .items-total b{color:var(--navy); font-size:14px;}
-
-  .gp-declaration{
-    font-size:11.5px;
-    font-style:italic;
-    color:var(--ink);
-    border-left:3px solid var(--accent);
-    padding:8px 12px;
-    background:#fdf9f2;
-    margin-bottom:14px;
-  }
-
-  .gp-verify{
-    display:grid;
-    grid-template-columns:1fr 1fr;
-    gap:10px;
-    margin-bottom:16px;
-  }
-  .verify-box{
-    border:1px solid var(--line);
-    border-radius:5px;
-    padding:9px 12px;
-  }
-  .verify-box .vb-title{
-    font-size:10px;
-    font-weight:800;
-    text-transform:uppercase;
-    letter-spacing:.05em;
-    color:var(--accent);
-    margin-bottom:6px;
-  }
-  .verify-box .vb-row{
-    display:flex;
-    align-items:center;
-    gap:6px;
-    font-size:11.5px;
-    padding:2px 0;
-  }
-  .vb-box{
-    width:13px;height:13px;
-    border:1.5px solid var(--navy);
-    border-radius:3px;
-    display:inline-flex;
-    align-items:center;
-    justify-content:center;
-    font-size:11px;
-    font-weight:900;
-    color:var(--navy);
-    flex-shrink:0;
-  }
-  .verify-box .vb-by{
-    margin-top:6px;
-    font-size:10.5px;
-    color:var(--ink-soft);
-    border-top:1px dotted var(--line);
-    padding-top:5px;
-  }
-  .verify-box .vb-by b{color:var(--ink);}
-
-  .gp-signoff{
-    display:grid;
-    grid-template-columns:1fr 1fr;
-    gap:14px;
-    margin-bottom:16px;
-  }
-  .sign-box{
-    border:1px solid var(--line);
-    border-radius:5px;
-    padding:7px 8px 8px;
-    min-height:84px;
-    display:flex;
-    flex-direction:column;
-    justify-content:space-between;
-  }
-  .sign-box .lbl{
-    font-size:8.8px;
-    text-transform:uppercase;
-    letter-spacing:.03em;
-    color:var(--ink-soft);
-    font-weight:700;
-    line-height:1.25;
-  }
-  .sign-box .name{font-size:10.5px; margin-top:14px; font-weight:600;}
-  .sign-line{
-    border-top:1px solid var(--ink);
-    margin-top:14px;
-    padding-top:3px;
-    font-size:8.8px;
-    color:var(--ink-soft);
-  }
-
-  .gp-footer{
-    background:var(--navy);
-    color:#fff;
-    border-radius:6px;
-    padding:12px 16px;
-    text-align:center;
-  }
-  .gp-footer .quote-title{
-    font-size:12.5px;
-    font-weight:800;
-    letter-spacing:.03em;
-    margin-bottom:3px;
-  }
-  .gp-footer .quote-body{
-    font-size:10.5px;
-    line-height:1.5;
-    color:#dfe8ef;
-  }
-  .gp-links{
-    text-align:center;
-    font-size:9.5px;
-    color:var(--ink-soft);
-    margin-top:10px;
-  }
-  .gp-links a{color:var(--navy-2); text-decoration:none; font-weight:600;}
-
-  @media print{
-    body{background:#fff; padding:0;}
-    .app{display:block;}
-    .panel, .preview-toolbar{display:none;}
-    .preview-wrap{border:none; padding:0;}
-    #passSheet{border:none; max-width:100%;}
-  }
-</style>
-</head>
-<body>
-
-<div class="app">
-
-  <!-- ============ FORM PANEL ============ -->
-  <div class="panel">
-    <h2>Gate Pass — Entry Form</h2>
-    <div class="sub">Fill in the delivery details, then generate the pass on the right.</div>
-
-    <fieldset>
-      <legend>Pass details</legend>
-      <div class="row2">
-        <div>
-          <label>Gate pass no.</label>
-          <input type="text" id="passNo" placeholder="auto">
-        </div>
-        <div>
-          <label>Date</label>
-          <input type="date" id="passDate">
-        </div>
-      </div>
-    </fieldset>
-
-    <fieldset>
-      <legend>Project</legend>
-      <label>Project name</label>
-      <input type="text" id="projectName" placeholder="e.g. Gesco — Tower B, Al Reem">
-
-      <label>Client / site</label>
-      <input type="text" id="clientSite" placeholder="e.g. Al Reem Site Office">
-    </fieldset>
-
-    <fieldset>
-      <legend>Destination & route</legend>
-      <label>Emirate</label>
-      <select id="emirate">
-        <option value="">— Select emirate —</option>
-        <option>Abu Dhabi</option>
-        <option>Dubai</option>
-        <option>Sharjah</option>
-        <option>Ajman</option>
-        <option>Umm Al Quwain</option>
-        <option>Ras Al Khaimah</option>
-        <option>Fujairah</option>
-        <option>Other / Outside UAE</option>
-      </select>
-
-      <div class="row2">
-        <div>
-          <label>Distance (km)</label>
-          <input type="number" id="distance" min="0" step="0.1" placeholder="e.g. 85">
-        </div>
-        <div>
-          <label>Avg. speed (km/h)</label>
-          <input type="number" id="avgSpeed" min="1" step="1" value="60">
-        </div>
-      </div>
-      <div class="hint">Default 60 km/h assumes a loaded truck on mixed highway/city roads — adjust if needed.</div>
-
-      <div class="row2">
-        <div>
-          <label>Dispatch time</label>
-          <input type="time" id="dispatchTime">
-        </div>
-        <div>
-          <label>Loading/stop buffer (min)</label>
-          <input type="number" id="buffer" min="0" step="5" value="15">
-        </div>
-      </div>
-
-      <div class="calc-box" id="etaCalc">
-        Enter distance and dispatch time to calculate the estimated arrival.
-      </div>
-    </fieldset>
-
-    <fieldset>
-      <legend>Vehicle</legend>
-      <div class="row2">
-        <div>
-          <label>Vehicle name/type</label>
-          <input type="text" id="vehicleName" placeholder="e.g. Flatbed Truck">
-        </div>
-        <div>
-          <label>Vehicle number</label>
-          <input type="text" id="vehicleNo" placeholder="e.g. DXB-A-12345">
-        </div>
-      </div>
-      <label>Driver name (optional)</label>
-      <input type="text" id="driverName" placeholder="e.g. Mohammed R.">
-    </fieldset>
-
-    <fieldset>
-      <legend>Taglist / items</legend>
-      <div class="col-labels"><span>Tag no.</span><span>Description</span><span>Qty</span><span>Quality</span><span></span></div>
-      <div id="itemRows"></div>
-      <button type="button" class="add-row-btn" id="addRowBtn">+ Add item row</button>
-
-      <label>Total PCS on load (manual entry)</label>
-      <input type="number" id="totalPcs" min="0" placeholder="Total pieces physically loaded">
-      <div class="hint" id="qtyMatchHint">This will be checked against the sum of item quantities above.</div>
-    </fieldset>
-
-    <fieldset>
-      <legend>Quality & quantity verification</legend>
-      <div class="row2">
-        <div>
-          <label>Quantity checked by</label>
-          <input type="text" id="qtyCheckedBy" placeholder="Name">
-        </div>
-        <div>
-          <label>Quality checked by</label>
-          <input type="text" id="qualityCheckedBy" placeholder="Name">
-        </div>
-      </div>
-      <div class="verify-line">
-        <input type="checkbox" id="qtyVerifiedCheck" checked>
-        <span>Quantity tallied against the taglist and matches the load.</span>
-      </div>
-      <div class="verify-line">
-        <input type="checkbox" id="qualityVerifiedCheck" checked>
-        <span>Items inspected — free of visible damage, correct spec, ready for dispatch.</span>
-      </div>
-    </fieldset>
-
-    <fieldset>
-      <legend>Production supervisor</legend>
-      <label>Production supervisor name</label>
-      <input type="text" id="supervisorName" placeholder="e.g. Aravind">
-    </fieldset>
-
-    <div class="verify-line">
-      <input type="checkbox" id="verifyCheck" checked>
-      <span>All the above-mentioned information is accurate and verified — this line will print on the pass.</span>
-    </div>
-
-    <button class="generate-btn" id="generateBtn">Generate / Update Gate Pass ↻</button>
-  </div>
-
-  <!-- ============ PREVIEW PANEL ============ -->
-  <div class="preview-wrap">
-    <div class="preview-toolbar">
-      <h2>Preview</h2>
-      <button id="pdfBtn">⬇ Download as PDF</button>
-    </div>
-
-    <div id="passSheet">
-      <div class="gp-topband"></div>
-
-      <div class="gp-header">
-        <div class="gp-brand">
-          <div class="gp-logo"><img src="data:image/png;base64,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" alt="Al Kanz logo"></div>
-          <div class="gp-brand-text">
-            <div class="co-name">AL KANZ AIR CONDITIONING MATERIAL<br>MANUFACTURING LLC</div>
-            <div class="co-sub">Warehouse 6, Plot 1464, Umm Al Thuoob, New Industrial Area, Umm Al Quwain, UAE</div>
-            <div class="co-sub">+971 52 411 4858 &nbsp;·&nbsp; +971 52 411 4860 &nbsp;·&nbsp; alkanzuae.com</div>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#f6f6ef" />
+    <title>Healthbuddy · Daily wellness</title>
+    <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
+    <script>
+      if (typeof Peer === "undefined")
+        document.write(
+          '<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"><\/script>'
+        );
+    </script>
+    <style>
+      #buddyVals {
+        display: grid;
+        gap: 10px;
+        grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
+      }
+      #buddyVals article {
+        padding: 14px;
+        background: #eef5e9;
+        border-radius: 16px;
+        overflow-wrap: anywhere;
+      }
+      #buddyVals b {
+        display: block;
+        font-size: 20px;
+      }
+      #buddyDot {
+        font-weight: 700;
+        color: #b0503f;
+      }
+      .gswitch {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+        padding: 8px 0;
+      }
+      .gswitch input {
+        width: 20px;
+        height: 20px;
+        margin: 0;
+        accent-color: #155846;
+      }
+      #sosCard {
+        background: #ffe1d8;
+        border-color: #e8a08c;
+      }
+    </style>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: #f6f6ef;
+        color: #163e35;
+        font:
+          16px/1.5 system-ui,
+          sans-serif;
+      }
+      main,
+      header {
+        max-width: 970px;
+        margin: auto;
+        padding: 20px;
+      }
+      header,
+      .row,
+      summary,
+      nav,
+      .actions {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+      }
+      header {
+        border-bottom: 1px solid #dae1d7;
+      }
+      .logo {
+        font-weight: 800;
+        font-size: 23px;
+        letter-spacing: -1px;
+      }
+      button,
+      input,
+      select,
+      textarea,
+      a {
+        font: inherit;
+        color: inherit;
+        border-radius: 14px;
+        border: 1px solid #d8dfd7;
+        padding: 11px 14px;
+        background: white;
+        max-width: 100%;
+      }
+      button,
+      a,
+      summary {
+        cursor: pointer;
+        font-weight: 650;
+        text-decoration: none;
+      }
+      button:hover,
+      a:hover {
+        filter: brightness(0.94);
+      }
+      button:disabled {
+        opacity: 0.55;
+      }
+      .primary {
+        background: #134f40;
+        color: white;
+        border-color: transparent;
+      }
+      .light {
+        background: #e7f4dc;
+        border-color: transparent;
+      }
+      h1,
+      h2,
+      h3,
+      p {
+        margin: 0 0 12px;
+      }
+      h1 {
+        font-size: clamp(28px, 5vw, 39px);
+        letter-spacing: -1.4px;
+      }
+      h2 {
+        font-size: 21px;
+      }
+      small,
+      .note {
+        font-size: 14px;
+        color: #50695f;
+      }
+      .tag {
+        text-transform: uppercase;
+        letter-spacing: 1.7px;
+        font-size: 12px;
+        font-weight: 750;
+      }
+      .hero {
+        position: relative;
+        isolation: isolate;
+        overflow: hidden;
+        background: #def0d6;
+        border-radius: 28px;
+        padding: 26px;
+        margin-bottom: 16px;
+      }
+      .hero svg {
+        position: absolute;
+        right: 0;
+        bottom: 0;
+        height: 100%;
+        width: 63%;
+        z-index: -1;
+      }
+      .big {
+        font-size: clamp(42px, 7vw, 66px);
+        font-weight: 750;
+        letter-spacing: -2px;
+        line-height: 1.25;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 14px;
+        align-items: start;
+        margin: 14px 0;
+      }
+      details,
+      section.card {
+        background: white;
+        border: 1px solid #e3e8df;
+        border-radius: 22px;
+        padding: 20px;
+      }
+      summary {
+        list-style: none;
+        justify-content: flex-start;
+      }
+      summary::-webkit-details-marker {
+        display: none;
+      }
+      summary:after {
+        content: "＋";
+        margin-left: auto;
+      }
+      details[open] > summary:after {
+        content: "−";
+      }
+      summary strong {
+        font-size: 22px;
+        display: block;
+      }
+      summary small {
+        display: block;
+      }
+      .icon {
+        width: 48px;
+        height: 48px;
+        border-radius: 17px;
+        display: grid;
+        place-items: center;
+        font-size: 24px;
+        background: var(--t, #e0f1dc);
+      }
+      details[open] summary {
+        padding-bottom: 14px;
+      }
+      input,
+      textarea,
+      select {
+        display: block;
+        width: 100%;
+        margin: 5px 0 12px;
+      }
+      label {
+        font-size: 14px;
+        font-weight: 600;
+        display: block;
+        flex: 1;
+        min-width: 0;
+      }
+      .actions {
+        justify-content: flex-start;
+        flex-wrap: wrap;
+      }
+      progress {
+        accent-color: #155846;
+        width: 100%;
+        height: 10px;
+      }
+      dialog {
+        border: 0;
+        border-radius: 24px;
+        width: min(450px, 94vw);
+        color: inherit;
+        padding: 24px;
+      }
+      dialog::backdrop {
+        background: #0c302b88;
+      }
+      #toast {
+        position: fixed;
+        bottom: 14px;
+        left: 50%;
+        transform: translateX(-50%);
+        background: #123b32;
+        color: white;
+        padding: 12px 20px;
+        border-radius: 16px;
+        width: max-content;
+        max-width: 92vw;
+        z-index: 5;
+      }
+      #toast:empty,
+      [hidden] {
+        display: none !important;
+      }
+      #chart {
+        height: 126px;
+        display: flex;
+        align-items: end;
+        gap: 5px;
+        margin-top: 12px;
+      }
+      #chart div {
+        text-align: center;
+        flex: 1;
+        min-width: 0;
+        font-size: 11px;
+      }
+      #chart i {
+        display: block;
+        border-radius: 8px;
+        background: #97c8a3;
+        margin: 5px auto;
+        width: 65%;
+      }
+      #chart div:last-child i {
+        background: #17624c;
+      }
+      footer {
+        padding: 22px 0;
+      }
+      pre {
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+        font: inherit;
+        background: #edf3ea;
+        padding: 14px;
+        border-radius: 14px;
+      }
+      #status {
+        margin-top: 10px;
+      }
+      .danger {
+        color: #9b3225;
+      }
+      #warn {
+        background: #ffe9cf;
+        padding: 10px;
+      }
+      @media (max-width: 600px) {
+        .grid {
+          grid-template-columns: 1fr;
+          gap: 10px;
+        }
+        main,
+        header {
+          padding: 14px;
+        }
+        .hero {
+          padding: 20px;
+        }
+        .hero svg {
+          width: 68%;
+          height: 70%;
+        }
+        .logo {
+          font-size: 20px;
+        }
+        button,
+        a {
+          font-size: 14px;
+          padding: 11px;
+        }
+        details,
+        section.card {
+          padding: 16px;
+        }
+        #status {
+          background: #ffffffdb;
+          padding: 6px;
+          border-radius: 9px;
+          width: fit-content;
+        }
+      }
+      #gate {
+        max-width: 480px;
+        margin: 24px auto;
+      }
+      #values {
+        display: grid;
+        gap: 10px;
+        grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
+      }
+      #values article {
+        padding: 14px;
+        background: #eef5e9;
+        border-radius: 16px;
+        overflow-wrap: anywhere;
+      }
+      #values b {
+        display: block;
+        font-size: 20px;
+      }
+      #status {
+        max-width: 26ch;
+        background: #f6fcf0ea;
+        border-radius: 12px;
+        padding: 6px 9px;
+        width: fit-content;
+      }
+      #goalbar {
+        display: block;
+        max-width: 185px;
+        margin: 0 0 16px;
+      }
+      #geoout {
+        overflow-wrap: anywhere;
+      }
+      #geo {
+        margin: 16px 0;
+      }
+      #auto {
+        width: 20px;
+        height: 20px;
+        margin: 0;
+        accent-color: #155846;
+      }
+      #autoLabel {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+        padding: 14px 0;
+      }
+      #parent {
+        font-size: 14px;
+      }
+      .tag {
+        letter-spacing: 1px;
+      }
+      #err {
+        margin-top: 10px;
+      }
+      #pin {
+        font-size: 16px;
+      }
+      #chart div {
+        overflow-wrap: anywhere;
+      }
+      #result {
+        scroll-margin-top: 12px;
+      }
+      @media (max-width: 400px) {
+        .hero svg {
+          height: 55%;
+          width: 65%;
+        }
+        .hero {
+          padding: 16px;
+        }
+        #status {
+          max-width: 22ch;
+        }
+        .logo {
+          font-size: 18px;
+        }
+      }
+      #lab {
+        margin: 18px 0;
+      }
+      #lab h2 {
+        margin: 8px 0;
+      }
+      #lab details {
+        margin-top: 12px;
+        padding: 14px;
+      }
+      #lab progress {
+        margin-bottom: 12px;
+      }
+      #lab #signal {
+        margin: 14px 0;
+        font-weight: 600;
+      }
+      #reading {
+        background: #e9f3e4;
+        border-radius: 18px;
+        padding: 16px;
+      }
+      #headline {
+        font-size: 21px;
+      }
+      #comparison {
+        margin: 6px 0;
+        font-size: 15px;
+      }
+      #historyList {
+        max-height: 200px;
+        overflow: auto;
+      }
+      #historyList p {
+        font-size: 14px;
+      }
+      #cam {
+        width: 100%;
+      }
+      #decision {
+        margin-top: 10px;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="logo">♥ Healthbuddy</div>
+      <span id="parent" class="tag" style="cursor:pointer" title="Parent view">v3.1</span>
+    </header>
+    <main>
+      <p id="boot" role="alert">
+        If the buttons do not respond, open the published page directly in
+        Chrome with JavaScript enabled. File previews may block scripts.
+      </p>
+      <p id="warn" hidden>
+        Storage unavailable. Entries may disappear when you leave.
+      </p>
+      <div id="home">
+        <div class="tag" id="date"></div>
+        <h1>Your day at a glance</h1>
+        <div class="hero">
+          <svg
+            viewBox="0 0 520 280"
+            preserveAspectRatio="xMaxYMax slice"
+            aria-hidden="true"
+          >
+            <circle cx="389" cy="88" r="58" fill="#ffc477" />
+            <path d="M60 280Q150 55 275 137T540 75V300" fill="#add6b0" />
+            <path d="M90 280Q205 195 326 188T530 133V290" fill="#69ac89" />
+            <path d="M160 280Q350 115 530 231V300" fill="#277660" />
+            <path
+              d="M320 206Q220 225 350 245L426 280H300Q160 224 320 206"
+              fill="#fbe5ad"
+            />
+            <g
+              stroke="#153e36"
+              stroke-width="12"
+              stroke-linecap="round"
+              fill="none"
+            >
+              <path d="M372 165L354 201L323 217M372 165L395 189L408 220" />
+              <path
+                d="M380 126L355 150L334 145M380 126L397 146L419 132"
+                stroke-width="9"
+              />
+            </g>
+            <path
+              d="M369 117Q382 109 394 120L386 171L354 164Z"
+              fill="#ff794b"
+            />
+            <circle cx="385" cy="99" r="13" fill="#163e35" />
+            <path
+              d="M427 43l11 6 12-8m-198 46 10 5 9-7"
+              stroke="#326750"
+              fill="none"
+              stroke-width="3"
+            />
+          </svg>
+          <div class="tag">Steps today</div>
+          <div class="big" id="count">0</div>
+          <p id="goalLine"></p>
+          <progress
+            id="goalbar"
+            aria-label="Daily step progress"
+            max="100"
+            value="0"
+          ></progress>
+          <button class="primary" id="walk">Enable steps</button>
+          <div class="note" id="status" aria-live="polite">
+            Motion estimate · keep this page visible
           </div>
         </div>
-        <div class="gp-title">
-          <span class="tag">GATE PASS</span>
-          <div class="meta">No. <b id="outPassNo">—</b></div>
-          <div class="meta">Date: <b id="outDate">—</b></div>
+        <details>
+          <summary>Walking settings &amp; manual steps</summary>
+          <label id="autoLabel"
+            ><input type="checkbox" id="auto" />Resume counting when this page
+            returns</label
+          >
+          <p class="note">
+            Enable steps once. Counts begin after three rhythmic movements. Only
+            works while this page is visible. Some phones need a fresh tap after
+            reopening. Stop counting turns off resume.
+          </p>
+          <p class="note">
+            Phone movement can cause missed or extra steps. Enter a corrected
+            daily total from your tracker at any time.
+          </p>
+          <div class="row">
+            <label
+              >Daily total<input
+                id="steps"
+                type="number"
+                min="0"
+                max="200000" /></label
+            ><label
+              >Personal goal<input id="goal" type="number" min="1" max="200000"
+            /></label>
+          </div>
+          <button id="setSteps">Save steps &amp; goal</button>
+          <button id="awake">Keep screen awake</button>
+          <p class="note" id="wakeText">
+            Optional while visible. Closing Chrome stops tracking.
+          </p>
+        </details>
+        <div class="grid">
+          <details>
+            <summary>
+              <span class="icon" style="--t: #ffe8d7">🔥</span
+              ><span
+                ><small>Walking energy</small
+                ><strong id="energy">Set rate</strong></span
+              >
+            </summary>
+            <p class="note">
+              Optional estimate using your own tracker’s walking calories per
+              1,000 steps. Excludes resting energy. Leave blank if unknown.
+            </p>
+            <label
+              >kcal per 1,000 steps<input
+                type="number"
+                id="rate"
+                min="0.1"
+                max="500"
+                step=".1" /></label
+            >
+              <button id="setRate">Save rate</button>
+              <p class="note">Or leave it blank and estimate from a body profile:</p>
+              <div class="row">
+                <label
+                  >Weight kg<input
+                    type="number"
+                    id="weight"
+                    min="2"
+                    max="200"
+                    step="0.1"
+                /></label
+                ><label
+                  >Height cm<input
+                    type="number"
+                    id="height"
+                    min="60"
+                    max="220"
+                /></label>
+              </div>
+              <button id="setBody">Save body profile</button>
+          </details>
+          <details>
+            <summary>
+              <span class="icon" style="--t: #eae7ff">☾</span
+              ><span
+                ><small>Last night's sleep</small
+                ><strong id="sleep">Log sleep</strong></span
+              >
+            </summary>
+            <p class="note">
+              Enter your sleep and wake times. This estimates time in bed
+              without deducting awake periods.
+            </p>
+            <div class="row">
+              <label>Fell asleep<input type="time" id="bed" /></label
+              ><label>Woke up<input type="time" id="rise" /></label>
+            </div>
+            <button id="setSleep">Save sleep</button>
+              <p class="note" id="sleepAuto"></p>
+          </details>
+          <details>
+            <summary>
+              <span class="icon" style="--t: #ffded9">♥</span
+              ><span
+                ><small>Resting pulse &amp; HRV</small
+                ><strong>Sensor check</strong></span
+              >
+            </summary>
+            <button class="light" id="jump">Open pulse check</button>
+          </details>
+          <details>
+            <summary>
+              <span class="icon" style="--t: #ffd9e0">🧠</span
+              ><span
+                ><small>Stress level</small
+                ><strong id="stressBig">Scan first</strong></span
+              >
+            </summary>
+            <p class="note">
+              Estimated on-device by a personal algorithm from your resting
+              pulse, beat-to-beat variability (HRV) and body movement, compared
+              with your own saved baseline — never from questionnaires. A
+              wellness signal, not a medical or emotional diagnosis.
+            </p>
+            <div id="stressBody"></div>
+            <button class="light" id="stressScan">Measure now (30 s fingertip)</button>
+          </details>
+          <details>
+            <summary>
+              <span class="icon" style="--t: #ddf2fd">💧</span
+              ><span
+                ><small>Water logged</small><strong id="water"></strong
+              ></span>
+            </summary>
+            <div class="actions">
+              <button id="minus">− 250 ml</button
+              ><button id="plus" class="light">+ 250 ml</button>
+            </div>
+          </details>
         </div>
+        <section class="card" id="lab">
+          <div class="tag">Pulse & recovery · Experimental</div>
+          <h2>How does today compare?</h2>
+          <p class="note">
+            Measure at rest at a similar time each day. Pulse and beat variation
+            can change with physical effort, breathing, illness or stress. They
+            cannot tell how you feel or confirm safety.
+          </p>
+          <div id="reading">
+            <strong id="headline">Build your resting baseline</strong>
+            <p id="comparison">
+              Choose a sensor to begin. Save a reading on seven different days
+              for your first personal comparison.
+            </p>
+            <div id="trend"></div>
+          </div>
+          <p id="signal" role="status">
+            Sit quietly for a few minutes before measuring.
+          </p>
+          <progress
+            hidden
+            id="elapsed"
+            max="100"
+            value="0"
+            aria-label="Measurement progress"
+          ></progress>
+          <div id="choices">
+            <p><b>Phone camera · 30 seconds</b></p>
+            <p class="note">
+              In bright, steady daylight, gently cover the rear lens with a warm
+              fingertip. Keep still. The camera samples colour only while this
+              page is visible. No flash, audio, image storage or uploads.
+            </p>
+            <button class="primary" id="cam">Start fingertip scan</button>
+            <details>
+              <summary>Bluetooth sensor · 60 seconds</summary>
+              <p class="note">
+                Wear a heart monitor that broadcasts beat intervals (RR) over
+                Bluetooth. Sit still and breathe naturally. The app calculates
+                average pulse and beat-to-beat variability (RMSSD). A BPM-only
+                device cannot provide this reading.
+              </p>
+              <button id="ble">Connect heart monitor</button>
+            </details>
+          </div>
+          <button hidden class="danger" id="halt">Stop measurement</button>
+          <div hidden id="decision">
+            <p class="note">
+              Save only if resting and still. The latest saved reading replaces
+              today's reading for this sensor. Stored locally, excluded from
+              family messages.
+            </p>
+            <div class="actions">
+              <button class="primary" id="keep">Save resting reading</button
+              ><button id="discard">Discard</button>
+            </div>
+          </div>
+          <details>
+            <summary>Personal history &amp; method</summary>
+            <p class="note">
+              The model compares each new reading with the previous 7–28
+              recorded days from the same method. It looks for three similar
+              readings using pulse and, for Bluetooth, variability. A difference
+              is a reason to check the measurement conditions. This model has no
+              clinical thresholds or emotional stress labels.
+            </p>
+            <div id="historyList"></div>
+            <button id="erasePulse" class="danger">Clear pulse history</button>
+          </details>
+        </section>
+        <section class="card">
+          <h2>Family check-in</h2>
+          <details id="geo">
+            <summary>My coordinates</summary>
+            <p class="note">
+              Request one position. Review it before sharing. Your location is
+              separate from the health summary and is never saved in this diary.
+            </p>
+            <button id="locate" class="light">Get my coordinates</button>
+            <p id="geoout" role="status"></p>
+            <div id="geoactions" hidden>
+              <div class="actions">
+                <button id="sendgeo" class="primary">Share location</button
+                ><button id="copygeo">Copy</button
+                ><button id="forget">Clear</button>
+              </div>
+            </div>
+          </details>
+          <p class="note">
+            Send a message or start a regular voice call. The wellness
+            screen itself never opens the microphone: only a parent, from the
+            passcode-locked console, can start a live listening session — and
+            Android always shows its green microphone indicator then.
+          </p>
+          <label
+            >Family phone number with country code<input
+              type="tel"
+              id="phone"
+              placeholder="+91 …"
+          /></label>
+          <div class="actions">
+            <button class="primary" id="ok">I'm OK</button
+            ><button id="help">Please call me</button
+            ><button id="call">Call family</button
+            ><button id="sos" class="danger">🆘 SOS to family</button>
+          </div>
+          <p class="note">
+            Your phone opens the SMS or dialer app. You confirm sending or
+            calling there.
+          </p>
+          <details>
+            <summary>Share today's summary</summary>
+            <p class="note">
+              Only share with someone you trust. Messages may remain on both
+              phones. No automatic sync.
+            </p>
+            <pre id="preview"></pre>
+            <div class="actions">
+              <button id="share" class="primary">Share</button
+              ><button id="copy">Copy text</button>
+            </div>
+          </details>
+        </section>
+        <br />
+        <section class="card">
+          <h2>Last 7 days</h2>
+          <small>Steps recorded on this device</small>
+          <div id="chart"></div>
+        </section>
+        <footer>
+          <p class="note">
+            Healthbuddy 3.1 · Wellness estimates made on this device only —
+            steps, calories, sleep and stress are algorithms, not medical
+            measurements, and cannot confirm safety. Entries stay in this
+            browser. The microphone is used only by the passcode-locked
+            Guardian console (parent-initiated), and Android always shows its
+            mic indicator while it works. Use openly, for your own child, and
+            follow your local law.
+          </p>
+          <button class="danger" id="clear">
+            Erase local Healthbuddy data
+          </button>
+        </footer>
       </div>
-
-      <div class="gp-grid">
-        <div>
-          <div class="gp-section-title">Project details</div>
-          <div class="kv"><span>Project name</span><span id="outProject">—</span></div>
-          <div class="kv"><span>Client / site</span><span id="outSite">—</span></div>
-          <div class="kv"><span>Destination emirate</span><span id="outEmirate">—</span></div>
+      <div id="family" hidden>
+        <div class="tag">Family · Parent view</div>
+        <div class="row">
+          <h1>Family updates</h1>
+          <button id="exit">Lock</button>
         </div>
-        <div>
-          <div class="gp-section-title">Vehicle & dispatch</div>
-          <div class="kv"><span>Vehicle name/type</span><span id="outVehName">—</span></div>
-          <div class="kv"><span>Vehicle number</span><span id="outVehNo">—</span></div>
-          <div class="kv"><span>Driver</span><span id="outDriver">—</span></div>
-        </div>
+        <p class="note">
+          Live updates arrive while the buddy device's page is open. This view
+          locks after two minutes away or when reloaded.
+        </p>
+        <section class="card" id="sosCard" hidden>
+          <h2>🆘 SOS from the buddy</h2>
+          <p id="sosText"></p>
+          <div class="actions">
+            <button class="primary" id="sosCall">Call now</button
+            ><button id="sosHide">Hide</button>
+          </div>
+        </section>
+        <br />
+        <section class="card">
+          <div class="row">
+            <h2>Buddy device health</h2>
+            <span id="buddyDot">● Offline</span>
+          </div>
+          <p class="note" id="buddySeen">
+            Not connected yet. It updates automatically when the buddy page is
+            open and the family code matches.
+          </p>
+          <div id="buddyVals"></div>
+        </section>
+        <br />
+        <section class="card">
+          <h2>Guardian · live listening</h2>
+          <p class="note">
+            Peer-to-peer and encrypted. Needs: the buddy page open with
+            Guardian enabled and the same family code. The first time, allow
+            the microphone on the buddy phone. Android shows its green
+            microphone indicator while audio is shared — use this openly, for
+            your own child's safety, and follow your local law.
+          </p>
+          <label
+            >Family code<input id="fcode" autocomplete="off" /></label
+          >
+          <div class="actions">
+            <button class="primary" id="listen">Listen live</button
+            ><button id="listenStop" disabled>Stop</button>
+          </div>
+          <p class="note" id="listenStat">Idle.</p>
+          <audio id="remote" autoplay playsinline hidden></audio>
+        </section>
+        <br />
+        <section class="card">
+          <h2>Guardian console (this device)</h2>
+          <p class="note">
+            On the child's phone: set the family code and turn Guardian on.
+            Keep-alive settings decide how stubbornly the page stays alive.
+          </p>
+          <label
+            >Family code (4+ characters)<input
+              id="gcode"
+              autocomplete="off"
+          /></label>
+          <label class="gswitch"
+            ><input type="checkbox" id="gEn" />Enable Guardian relay (reachable
+            while page is open)</label
+          >
+          <label class="gswitch"
+            ><input type="checkbox" id="gAuto" />Resume automatically after
+            Chrome reopens or an unexpected close</label
+          >
+          <label class="gswitch"
+            ><input type="checkbox" id="gWake" />Keep screen awake while
+            visible (wake lock)</label
+          >
+          <label class="gswitch"
+            ><input type="checkbox" id="gHum" />Silent keep-open tone (stops
+            Android from freezing the tab)</label
+          >
+          <div class="actions">
+            <button class="light" id="gTest">Test microphone</button>
+          </div>
+          <p class="note" id="gStat">
+            Guardian is the hidden audio channel — nothing about it appears on
+            the daily wellness screen.
+          </p>
+          <label
+            >Change parent passcode<input
+              type="password"
+              id="npass"
+              autocomplete="off"
+              placeholder="default: GODBLESSYOU"
+          /></label>
+          <div class="actions">
+            <button id="setPass">Save passcode</button>
+          </div>
+        </section>
+        <br />
+        <section class="card">
+          <p>
+            Paste a Healthbuddy summary sent by your family member. Check the
+            timestamp and sender. This is a manually shared snapshot and cannot
+            confirm current safety.
+          </p>
+          <label
+            >Shared message<textarea
+              id="received"
+              rows="6"
+              maxlength="800"
+            ></textarea></label
+          ><button class="primary" id="load">View summary</button>
+          <p id="message" role="status"></p>
+        </section>
+        <br />
+        <section class="card" id="result" hidden>
+          <h2 id="when"></h2>
+          <div id="values"></div>
+        </section>
+        <br />
+        <section class="card">
+          <h2>Reach out</h2>
+          <label>Family member's number<input type="tel" id="child" /></label>
+          <div class="actions">
+            <button id="ask">Request check-in</button
+            ><button id="ring">Call now</button>
+          </div>
+        </section>
+        <br /><button id="lock">Lock parent view</button>
       </div>
+      <section class="card" id="gate" hidden>
+        <form id="unlock">
+          <h2>Parent view</h2>
+          <p class="note">
+            Default passcode: GODBLESSYOU — change it inside the console. This
+            lock hides the guardian tools from the daily wellness screen; it is
+            a privacy screen, not encryption.
+          </p>
+          <label
+            >Passcode<input
+              type="password"
+              id="pin"
+              autocapitalize="characters"
+              required
+              autocomplete="off"
+          /></label>
+          <button type="button" id="reveal">Show code</button>
+          <p role="alert" id="err" class="danger"></p>
+          <div class="actions">
+            <button type="submit" class="primary">Open parent view</button
+            ><button type="button" id="cancel">Cancel</button>
+          </div>
+        </form>
+      </section>
+    </main>
+    <div id="toast" role="status"></div>
+    <script>
+      "use strict";
+      const $ = (id) => document.getElementById(id),
+        key = "healthbuddy:v1:" + location.pathname.replace(/index\.html$/, "");
+      let db = {},
+        timer,
+        walking = false,
+        lock = null,
+        timeout,
+        peak = false,
+        last = 0,
+        day,
+        session = 0;
+      try {
+        db = JSON.parse(localStorage.getItem(key) || "{}") || {};
+      } catch {
+        $("warn").hidden = false;
+      }
+      if (typeof db !== "object" || Array.isArray(db)) db = {};
+      if (!db.days || typeof db.days !== "object" || Array.isArray(db.days))
+        db.days = {};
+      db.goal ??= 6000;
+      function persist() {
+        try {
+          localStorage.setItem(key, JSON.stringify(db));
+        } catch {
+          $("warn").hidden = false;
+        }
+      }
+      function toast(s) {
+        $("toast").textContent = s;
+        clearTimeout(timer);
+        timer = setTimeout(() => ($("toast").textContent = ""), 3400);
+      }
+      function today(d = new Date()) {
+        return [
+          d.getFullYear(),
+          String(d.getMonth() + 1).padStart(2, "0"),
+          String(d.getDate()).padStart(2, "0"),
+        ].join("-");
+      }
+      function data() {
+        let k = today();
+        if (k !== day) {
+          day = k;
+          let a = (db.days[k] ??= { steps: 0, water: 0 });
+          $("date").textContent = new Date().toLocaleDateString("en-IN", {
+            weekday: "long",
+            month: "long",
+            day: "numeric",
+          });
+          $("bed").value = a.bed || "";
+          $("rise").value = a.rise || "";
 
-      <div class="gp-eta">
-        <div>Distance<b id="outDistance">—</b></div>
-        <div>Dispatch time<b id="outDispatch">—</b></div>
-        <div>Avg. speed<b id="outSpeed">—</b></div>
-        <div>Est. travel time<b id="outTravelTime">—</b></div>
-        <div>Est. arrival<b id="outArrival">—</b></div>
-      </div>
+          $("steps").value = a.steps;
+        }
+        return db.days[k];
+      }
+      function duration(a) {
+        let mins = (t) => Number(t.slice(0, 2)) * 60 + Number(t.slice(3));
+        if (!a.bed || !a.rise) {
+          const as = a.autoSleep;
+          return as
+            ? Math.floor(as.mins / 60) + " h " + (as.mins % 60) + " min (auto est.)"
+            : "Unlogged";
+        }
+        let n = (mins(a.rise) - mins(a.bed) + 1440) % 1440;
+        return Math.floor(n / 60) + " h " + (n % 60) + " min";
+      }
+      function fields() {
+        let a = data();
+        return {
+          Steps: String(a.steps),
+          "Walking kcal": kcalToday() != null ? kcalToday() + " est." : "Unset",
+          "Sleep interval": duration(a),
 
-      <div class="gp-section-title">Taglist / items loaded</div>
-      <table class="items">
-        <thead><tr><th>Tag no.</th><th>Description</th><th>Qty</th><th>Quality</th></tr></thead>
-        <tbody id="outItems"></tbody>
-      </table>
-      <div class="items-total">
-        <span>Sum of item qty: <b id="outSumQty">—</b></span>
-        <span>Total PCS on load: <b id="outTotalPcs">—</b></span>
-      </div>
-      <div class="qty-check neutral" id="outQtyCheck">Enter quantities to check the tally.</div>
+          Water: a.water + " ml",
+        };
+      }
+      function summary() {
+        return [
+          "Healthbuddy · " + new Date().toISOString(),
+          ...Object.entries(fields()).map(([k, v]) => k + " — " + v),
+        ].join("\n");
+      }
+      let lastChart = "";
+      function paint() {
+        let a = data(),
+          f = fields();
+        $("goalbar").value = Math.min(100, (100 * a.steps) / db.goal);
+        $("count").textContent = a.steps.toLocaleString("en-IN");
+        $("goalLine").textContent =
+          "of " + db.goal.toLocaleString("en-IN") + " personal goal";
+        $("energy").textContent =
+          kcalToday() != null ? kcalToday() + " kcal est." : "Set rate";
+        $("sleep").textContent = a.bed ? duration(a) : "Log sleep";
 
-      <div class="gp-declaration" id="outDeclaration">
-        All the above-mentioned information is accurate and verified.
-      </div>
+        $("water").textContent = f.Water;
+        $("preview").textContent = summary();
+        const chartKey = day + "-" + Math.floor(a.steps / 10);
+        if (lastChart === chartKey && walking) return;
+        lastChart = chartKey;
+        let days = Array.from({ length: 7 }, (_, i) => {
+          let d = new Date();
+          d.setDate(d.getDate() + i - 6);
+          return [
+            d.toLocaleDateString("en", { weekday: "short" }),
+            db.days[today(d)]?.steps,
+          ];
+        });
+        let max = Math.max(1, ...days.map((d) => d[1] || 0));
+        $("chart").replaceChildren(
+          ...days.map(([name, n]) => {
+            let bar = document.createElement("div"),
+              i = document.createElement("i");
+            i.style.height = 3 + (75 * (n || 0)) / max + "px";
+            bar.append(String(n ?? "–"), i, name);
+            return bar;
+          }),
+        );
+      }
+      function save() {
+        paint();
+        persist();
+        toast("Saved on this device");
+      }
+      $("goal").value = db.goal;
+      $("rate").value = db.rate || "";
+      $("phone").value = db.phone || "";
+      paint();
+      $("setSteps").onclick = () => {
+        if (walking) return toast("Stop the walk before editing totals");
+        for (let k of ["steps", "goal"])
+          if (!$(k).value || !$(k).reportValidity())
+            return toast("Check the step total and goal");
+        data().steps = +$("steps").value;
+        db.goal = +$("goal").value;
+        save();
+      };
+      $("setRate").onclick = () => {
+        if (!$("rate").reportValidity()) return;
+        db.rate = +$("rate").value;
+        save();
+      };
+      $("setSleep").onclick = () => {
+        let bed = $("bed").value,
+          rise = $("rise").value;
+        if (!bed || !rise || bed === rise)
+          return toast("Enter two different times");
+        Object.assign(data(), { bed, rise });
+        save();
+      };
+      for (let k of ["plus", "minus"])
+        $(k).onclick = () => {
+          let a = data();
+          a.water = Math.max(0, a.water + (k === "plus" ? 250 : -250));
+          save();
+        };
+      let streak = 0,
+        previousGap = 0,
+        baseline = 9.81,
+        signalAt = 0,
+        hiddenAt = 0,
+        geoSeq = 0,
+        geoText = "",
+        geoTimer;
+      $("auto").checked = !!db.auto;
+      $("auto").onchange = () => {
+        db.auto = $("auto").checked;
+        persist();
+        if (db.auto && !walking) startSteps(true);
+      };
+      function stop(s) {
+        session++;
+        walking = false;
+        clearInterval(timeout);
+        window.removeEventListener("devicemotion", motion);
+        $("walk").textContent = "Enable steps";
+        $("status").textContent = s;
+        $("steps").value = data().steps;
+        persist();
+      }
+      function motion(e) {
+        let g = e.accelerationIncludingGravity;
+        if (!walking || !g || ![g.x, g.y, g.z].every(Number.isFinite)) return;
+        let x = Math.hypot(g.x, g.y, g.z);
+        if (x < 1) return;
+        const now = performance.now();
+        if (!signalAt)
+          $("status").textContent = "Ready · waiting for steady steps";
+        signalAt = now;
+        baseline += 0.035 * (Math.min(11, Math.max(8.5, x)) - baseline);
+        if (x < baseline + 0.22) peak = false;
+        if (peak || x < baseline + 1.38) return;
+        peak = true;
+        const gap = now - last;
+        if (gap < 295) return;
+        last = now;
+        if (
+          !streak ||
+          gap > 1220 ||
+          (streak >= 2 &&
+            Math.abs(gap - previousGap) > Math.max(220, previousGap * 0.46))
+        )
+          streak = 1;
+        else streak++;
+        previousGap = gap;
+        if (streak < 3) return;
+        data().steps += streak === 3 ? 3 : 1;
+        $("steps").value = data().steps;
+        $("status").textContent =
+          "Walking · " + Math.round(60000 / gap) + " steps/min est.";
+        paint();
+        persist();
+      }
+      async function startSteps(tap) {
+        if (walking || document.hidden || $("home").hidden) return;
+        const token = ++session;
+        try {
+          if (!window.DeviceMotionEvent || !isSecureContext) throw Error();
+          $("status").textContent = "Checking motion access…";
+          if (
+            tap &&
+            DeviceMotionEvent.requestPermission &&
+            (await DeviceMotionEvent.requestPermission()) !== "granted"
+          )
+            throw Error();
+          if (token !== session || document.hidden || $("home").hidden) return;
+          walking = true;
+          peak = false;
+          baseline = 9.81;
+          last = -2000;
+          streak = 0;
+          signalAt = 0;
+          $("walk").textContent = "Stop counting";
+          $("status").textContent = "Waiting for motion sensor…";
+          window.addEventListener("devicemotion", motion);
+          const began = performance.now();
+          timeout = setInterval(() => {
+            const now = performance.now();
+            if (now - (signalAt || began) > 6500)
+              stop("No signal. Tap Enable steps or enter steps manually.");
+            else if (signalAt && now - last > 2200 && streak) {
+              streak = 0;
+              $("status").textContent = "Ready · waiting for steady steps";
+            }
+          }, 1000);
+        } catch {
+          if (token === session)
+            stop(
+              "Motion unavailable. Check permissions or enter steps manually.",
+            );
+        }
+      }
+      $("walk").onclick = () => {
+        if (walking) {
+          db.auto = $("auto").checked = false;
+          stop("Stopped · steps retained");
+          paint();
+        } else startSteps(true);
+      };
+      function resume() {
+        if (db.auto && !walking && !$("home").hidden) startSteps(false);
+      }
+      $("awake").onclick = async () => {
+        if (lock) return lock.release();
+        try {
+          lock = await navigator.wakeLock.request("screen");
+          $("awake").textContent = "Release screen lock";
+          $("wakeText").textContent =
+            "Screen awake while supported and visible.";
+          lock.onrelease = () => {
+            lock = null;
+            $("awake").textContent = "Keep screen awake";
+            $("wakeText").textContent = "Screen lock released.";
+          };
+        } catch {
+          toast("Screen wake lock unavailable");
+        }
+      };
+      function suspend() {
+        cancelScan();
+        if (walking) stop("Counting paused while away.");
+        else session++;
+        if (lock) lock.release().catch(() => {});
+      }
+      function returnToApp() {
+        if (hiddenAt && Date.now() - hiddenAt >= 120000 && !$("family").hidden)
+          closeFamily();
+        hiddenAt = 0;
+        paint();
+        resume();
+      }
+      document.addEventListener("visibilitychange", () => {
+        if (document.hidden) {
+          hiddenAt = Date.now();
+          suspend();
+          clearGeo();
+        } else returnToApp();
+      });
+      window.addEventListener("pagehide", () => {
+        suspend();
+        clearGeo();
+        if (!$("family").hidden) closeFamily();
+        $("pin").value = "";
+      });
+      window.addEventListener("pageshow", returnToApp);
+      setInterval(() => {
+        if (day !== today()) paint();
+      }, 10000);
+      $("phone").onchange = () => {
+        db.phone = $("phone").value;
+        persist();
+      };
+      function contact(id, s) {
+        let number = $(id).value.replace(/[ ()-]/g, "");
+        if (!/^\+?\d{6,15}$/.test(number))
+          return toast("Enter a valid phone number");
+        location.href = s
+          ? "sms:" +
+            number +
+            (/iPhone|iPad/.test(navigator.userAgent) ? "&" : "?") +
+            "body=" +
+            encodeURIComponent(s)
+          : "tel:" + number;
+      }
+      $("ok").onclick = () =>
+        contact("phone", "I'm OK. Checking in from Healthbuddy.");
+      $("help").onclick = () => contact("phone", "Please call me now.");
+      $("call").onclick = () => contact("phone");
+      $("ask").onclick = () =>
+        contact("child", "Are you OK? Please check in or call me.");
+      $("ring").onclick = () => contact("child");
+      async function send(share) {
+        let text = summary();
+        $("preview").textContent = text;
+        try {
+          if (share && navigator.share) await navigator.share({ text });
+          else {
+            await navigator.clipboard.writeText(text);
+            toast("Copied. Paste in a private message.");
+          }
+        } catch (e) {
+          if (e.name !== "AbortError")
+            toast("Select and copy the summary manually.");
+        }
+      }
+      $("share").onclick = () => send(true);
+      $("copy").onclick = () => send(false);
+      function clearGeo() {
+        geoSeq++;
+        clearTimeout(geoTimer);
+        geoText = "";
+        $("geoout").textContent = "";
+        $("geoactions").hidden = true;
+        $("locate").disabled = false;
+      }
+      $("forget").onclick = clearGeo;
+      $("geo").ontoggle = () => {
+        if (!$("geo").open) clearGeo();
+      };
+      $("locate").onclick = () => {
+        clearGeo();
+        let id = geoSeq;
+        if (!navigator.geolocation || !isSecureContext) {
+          $("geoout").textContent =
+            "Location needs HTTPS and a supported browser.";
+          return;
+        }
+        $("locate").disabled = true;
+        $("geoout").textContent = "Waiting for a position…";
+        function fail(e) {
+          if (id !== geoSeq) return;
+          clearGeo();
+          $("geoout").textContent =
+            e.code === 1
+              ? "Location access denied. No coordinates shared."
+              : "Position unavailable. Try again outdoors.";
+        }
+        geoTimer = setTimeout(() => fail({}), 22000);
+        try {
+          navigator.geolocation.getCurrentPosition(
+            (p) => {
+              if (id !== geoSeq || document.hidden) return;
+              clearTimeout(geoTimer);
+              const c = p.coords;
+              geoText =
+                "Healthbuddy · My position at " +
+                new Date(p.timestamp).toISOString() +
+                "\nLatitude " +
+                c.latitude.toFixed(6) +
+                " · Longitude " +
+                c.longitude.toFixed(6) +
+                "\nReported accuracy " +
+                Math.ceil(c.accuracy) +
+                " m";
+              $("geoout").style.whiteSpace = "pre-line";
+              $("geoout").textContent = geoText;
+              $("geoactions").hidden = false;
+              $("locate").disabled = false;
+              geoTimer = setTimeout(clearGeo, 300000);
+            },
+            fail,
+            { maximumAge: 0, timeout: 16000, enableHighAccuracy: true },
+          );
+        } catch {
+          fail({});
+        }
+      };
+      async function shareGeo(native) {
+        if (!geoText) return;
+        try {
+          if (native && navigator.share)
+            await navigator.share({ text: geoText });
+          else {
+            await navigator.clipboard.writeText(geoText);
+            toast("Coordinates copied");
+          }
+        } catch (e) {
+          if (e.name !== "AbortError")
+            toast("Select and copy the coordinates manually.");
+        }
+      }
+      $("sendgeo").onclick = () => shareGeo(true);
+      $("copygeo").onclick = () => shareGeo(false);
+      function hideGate() {
+        $("gate").hidden = true;
+        $("pin").value = "";
+        $("pin").type = "password";
+        $("reveal").textContent = "Show code";
+      }
+      $("reveal").onclick = () => {
+        const show = $("pin").type === "password";
+        $("pin").type = show ? "text" : "password";
+        $("reveal").textContent = show ? "Hide code" : "Show code";
+      };
+      $("parent").onclick = () => {
+        suspend();
+        clearGeo();
+        $("err").textContent = "";
+        $("home").hidden = $("parent").hidden = true;
+        $("gate").hidden = false;
+        scrollTo(0, 0);
+        $("pin").focus();
+      };
+      $("cancel").onclick = () => {
+        hideGate();
+        closeFamily();
+      };
+      $("unlock").onsubmit = (e) => {
+        e.preventDefault();
+        if ($("pin").value.trim().toUpperCase() !== getPass().toUpperCase()) {
+          $("err").textContent = "Incorrect passcode. Check the spelling.";
+          $("pin").select();
+          return;
+        }
+        hideGate();
+        hiddenAt = 0;
+        $("family").hidden = false;
+        $("parent").hidden = $("home").hidden = true;
+        scrollTo(0, 0);
+      };
+      function closeFamily() {
+        $("family").hidden = $("result").hidden = true;
+        $("parent").hidden = $("home").hidden = false;
+        $("received").value =
+          $("child").value =
+          $("message").textContent =
+          $("when").textContent =
+            "";
+        $("values").replaceChildren();
+        resume();
+        scrollTo(0, 0);
+      }
+      $("lock").onclick = $("exit").onclick = closeFamily;
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") {
+          if (!$("gate").hidden) $("cancel").click();
+          else if (!$("family").hidden) closeFamily();
+        }
+      });
 
-      <div class="gp-verify">
-        <div class="verify-box">
-          <div class="vb-title">Quantity verification</div>
-          <div class="vb-row"><span class="vb-box" id="outQtyBox">✓</span> Quantity tallied against taglist &amp; matches load</div>
-          <div class="vb-by">Checked by: <b id="outQtyBy">—</b></div>
-        </div>
-        <div class="verify-box">
-          <div class="vb-title">Quality verification</div>
-          <div class="vb-row"><span class="vb-box" id="outQualBox">✓</span> Inspected — free of damage, correct spec</div>
-          <div class="vb-by">Checked by: <b id="outQualBy">—</b></div>
-        </div>
-      </div>
+      $("load").onclick = () => {
+        let [head, ...lines] = $("received").value.trim().split(/\r?\n/),
+          keys = Object.keys(fields()),
+          d = new Date(head.split(" · ")[1]);
+        if (lines.length === 5 && lines[3].startsWith("Stress — "))
+          lines.splice(3, 1);
+        $("result").hidden = true;
+        $("message").textContent =
+          "Paste the complete, unedited Healthbuddy summary.";
+        if (
+          !head.startsWith("Healthbuddy · ") ||
+          !Number.isFinite(+d) ||
+          lines.length !== 4 ||
+          lines.some((l, i) => !l.startsWith(keys[i] + " — ") || l.length > 75)
+        )
+          return;
+        $("message").textContent = "Sender-provided time · unverified";
+        $("when").textContent = d.toLocaleString();
+        $("values").replaceChildren(
+          ...lines.map((l) => {
+            let el = document.createElement("article"),
+              s = document.createElement("small"),
+              b = document.createElement("b");
+            const [title, val] = l.split(" — ");
+            s.textContent = title;
+            b.textContent = val;
+            el.append(s, b);
+            return el;
+          }),
+        );
+        $("result").hidden = false;
+        $("result").scrollIntoView({ block: "nearest" });
+      };
+      $("clear").onclick = () => {
+        if (
+          confirm(
+            "Delete all local entries, settings and family number? Shared messages will remain.",
+          )
+        ) {
+          suspend();
+          try {
+            localStorage.removeItem(key);
+            location.reload();
+          } catch {
+            toast("Clear site data in browser settings");
+          }
+        }
+      };
+      /* Local, user-initiated pulse measurements. No audio, remote requests or raw data storage. */
+      let active = null,
+        draft = null;
+      const mean = (v) => v.reduce((s, x) => s + x, 0) / v.length;
+      function median(v) {
+        const a = [...v].sort((a, b) => a - b);
+        return (
+          (a[Math.floor((a.length - 1) / 2)] + a[Math.floor(a.length / 2)]) / 2
+        );
+      }
+      const readings = () => (Array.isArray(db.pulses) ? db.pulses : []);
+      function describe(p) {
+        return (
+          p.bpm +
+          " bpm" +
+          (p.hrv
+            ? " · " + p.hrv + " ms RMSSD" + (p.kind === "Camera" ? " est." : "")
+            : p.kind === "BLE"
+              ? " · no RR data"
+              : " · camera estimate")
+        );
+      }
+      function compare(p, history) {
+        const ref = history
+          .filter((x) => x.kind === p.kind && x.date < p.date)
+          .slice(-28);
+        if (ref.length < 7)
+          return (
+            ref.length +
+            1 +
+            " of 7 baseline days including this reading. Comparison begins on the next recorded day after seven saved days."
+          );
+        const features = (x) =>
+          x.kind === "BLE" ? [x.bpm, Math.log(x.hrv)] : [x.bpm];
+        const rows = ref.map(features),
+          point = features(p);
+        const center = point.map((_, i) => median(rows.map((row) => row[i])));
+        const scale = center.map((m, i) =>
+          Math.max(
+            i ? 0.15 : 4,
+            1.4826 * median(rows.map((row) => Math.abs(row[i] - m))),
+          ),
+        );
+        function distance(row, set) {
+          return mean(
+            set
+              .map((v) =>
+                Math.hypot(...v.map((x, i) => (x - row[i]) / scale[i])),
+              )
+              .sort((a, b) => a - b)
+              .slice(0, 3),
+          );
+        }
+        const score = distance(point, rows),
+          scores = rows
+            .map((r, i) =>
+              distance(
+                r,
+                rows.filter((_, j) => j !== i),
+              ),
+            )
+            .sort((a, b) => a - b);
+        let unusual =
+          score > Math.max(1.5, scores[Math.ceil(0.9 * scores.length) - 1]);
+        return (
+          (unusual
+            ? "Less like past readings. Repeat under similar resting conditions. "
+            : "Similar to past readings. ") +
+          ref.length +
+          " prior days · median " +
+          center[0].toFixed(1) +
+          " bpm" +
+          (p.kind === "BLE"
+            ? " · " + Math.exp(center[1]).toFixed(1) + " ms RMSSD"
+            : "") +
+          "."
+        );
+      }
+      function renderPulse() {
+        const h = readings(),
+          p = draft || h[h.length - 1];
+        $("headline").textContent = p
+          ? describe(p)
+          : "Build your resting baseline";
+        $("comparison").textContent = p
+          ? (draft ? "Unsaved · " : "Saved · ") +
+            new Date(p.time).toLocaleString() +
+            " · " +
+            compare(p, h)
+          : "Save one resting reading per day with the same sensor. Your eighth day gives the first comparison.";
+        $("historyList").replaceChildren(
+          ...h
+            .slice()
+            .reverse()
+            .map((v) => {
+              let el = document.createElement("p");
+              el.textContent = v.date + " · " + describe(v);
+              return el;
+            }),
+        );
+        $("trend").replaceChildren();
+        if (p) {
+          let arr = h
+            .filter((x) => x.kind === p.kind && x.date < p.date)
+            .slice(-13)
+            .concat(p);
+          if (arr.length > 1) {
+            let c = document.createElement("canvas");
+            c.width = 700;
+            c.height = 110;
+            c.style.width = "100%";
+            c.setAttribute(
+              "aria-label",
+              "Pulse trend in order of recorded days",
+            );
+            let ctx = c.getContext("2d"),
+              ys = arr.map((x) => x.bpm),
+              lo = Math.min(...ys) - 5,
+              range = Math.max(...ys) + 5 - lo;
+            ctx.lineWidth = 4;
+            ctx.strokeStyle = "#146450";
+            ctx.fillStyle = "#146450";
+            const xy = (x, i) => [
+              10 + (i * 680) / (arr.length - 1),
+              105 - (100 * (x.bpm - lo)) / range,
+            ];
+            ctx.beginPath();
+            arr.forEach((v, i) => ctx.lineTo(...xy(v, i)));
+            ctx.stroke();
+            arr.forEach((v, i) => {
+              ctx.beginPath();
+              ctx.arc(...xy(v, i), 6, 0, 2 * Math.PI);
+              ctx.fill();
+            });
+            let cap = document.createElement("small");
+            cap.textContent =
+              "Pulse · " +
+              arr[0].date +
+              " to " +
+              p.date +
+              " · " +
+              Math.min(...ys) +
+              "–" +
+              Math.max(...ys) +
+              " bpm";
+            $("trend").append(c, cap);
+          }
+        }
+        $("decision").hidden = !draft;
+        $("choices").hidden = !!draft || !!active;
+        $("erasePulse").disabled = !!active || !h.length;
+        renderStress();
+      }
+      function cancelScan(msg = "Measurement stopped. No new reading saved.") {
+        const a = active;
+        if (!a) return;
+        active = null;
+        clearTimeout(a.timer);
+        clearInterval(a.tick);
+        cancelAnimationFrame(a.frame);
+        if (a.stream) a.stream.getTracks().forEach((t) => t.stop());
+        if (a.video) a.video.srcObject = null;
+        if (a.ch)
+          a.ch.removeEventListener("characteristicvaluechanged", a.listen);
+        if (a.device) {
+          a.device.removeEventListener("gattserverdisconnected", a.lost);
+          if (a.device.gatt.connected) a.device.gatt.disconnect();
+        }
+        $("halt").hidden = $("elapsed").hidden = true;
+        $("signal").textContent = msg;
+        renderPulse();
+      }
+      function begin(msg) {
+        if (active || document.hidden || $("home").hidden || draft) return;
+        const a = (active = {});
+        $("signal").textContent = msg;
+        $("halt").hidden = $("elapsed").hidden = false;
+        $("elapsed").value = 0;
+        renderPulse();
+        a.timer = setTimeout(() => {
+          if (active === a)
+            cancelScan("Sensor timeout. Check permissions and try again.");
+        }, 45000);
+        return a;
+      }
+      function finish(a, bpm, hrv) {
+        if (active !== a) return;
+        draft = {
+          kind: a.ch ? "BLE" : "Camera",
+          time: Date.now(),
+          date: today(),
+          bpm: Math.round(bpm),
+          hrv: hrv == null ? null : hrv,
+        };
+        cancelScan("Measurement complete. Review before saving.");
+      }
+      $("halt").onclick = () => cancelScan();
+      $("discard").onclick = () => {
+        draft = null;
+        renderPulse();
+        $("signal").textContent = "Reading discarded.";
+      };
+      $("keep").onclick = () => {
+        if (!draft) return;
+        db.pulses = readings()
+          .filter((x) => x.kind !== draft.kind || x.date !== draft.date)
+          .concat(draft)
+          .sort((x, y) => x.time - y.time)
+          .filter(
+            (x, i, arr) =>
+              arr.slice(i).filter((y) => y.kind === x.kind).length <= 29,
+          );
+        draft = null;
+        persist();
+        renderPulse();
+        $("signal").textContent = $("warn").hidden
+          ? "Saved locally."
+          : "Storage unavailable. Reading is temporary.";
+      };
+      $("erasePulse").onclick = () => {
+        if (confirm("Clear all saved pulse and HRV readings?")) {
+          db.pulses = [];
+          persist();
+          renderPulse();
+          $("signal").textContent = "Saved history cleared.";
+        }
+      };
+      /* Fit periodic colour variation at actual video timestamps. Reject weak or inconsistent segments. */
+      function spectrum(rows, k) {
+        if (rows.length < 100 || rows.at(-1)[0] - rows[0][0] < 9) return null;
+        const ts = rows.map((r) => r[0] - rows[0][0]),
+          v = rows.map((r) => r[k]),
+          m = mean(v);
+        if (m < 8 || m > 250 || ts.some((t, i) => i && t - ts[i - 1] > 0.4))
+          return null;
+        const t0 = mean(ts),
+          slope =
+            mean(ts.map((t, i) => (t - t0) * (v[i] - m))) /
+            mean(ts.map((t) => (t - t0) ** 2));
+        const y = v.map((x, i) => x - m - slope * (ts[i] - t0)),
+          power = mean(y.map((x) => x * x));
+        if (power < 0.005 || Math.sqrt(power) > m * 0.12) return null;
+        let best = { q: 0 };
+        for (let bpm = 40; bpm <= 180; bpm++) {
+          let c = 0,
+            s = 0,
+            w = (Math.PI * bpm) / 30;
+          for (let i = 0; i < y.length; i++) {
+            c += y[i] * Math.cos(ts[i] * w);
+            s += y[i] * Math.sin(ts[i] * w);
+          }
+          let q = (2 * (c * c + s * s)) / (y.length * y.length * power);
+          if (q > best.q) best = { bpm, q };
+        }
+        return best.q > 0.32 ? best : null;
+      }
+      function optical(rows) {
+        let options = [];
+        for (let k of [1, 2]) {
+          let blocks = [0, 10, 20].map((n) =>
+            spectrum(
+              rows.filter((r) => r[0] >= n && r[0] < n + 10),
+              k,
+            ),
+          );
+          if (blocks.some((x) => !x)) continue;
+          let rates = blocks.map((x) => x.bpm);
+          if (Math.max(...rates) - Math.min(...rates) <= 6)
+            options.push(median(rates));
+        }
+        if (!options.length || Math.max(...options) - Math.min(...options) > 6)
+          return null;
+        return mean(options);
+      }
+      $("cam").onclick = async () => {
+        const a = begin("Allow the camera, then cover the rear lens gently.");
+        if (!a) return;
+        try {
+          const stream = await navigator.mediaDevices.getUserMedia({
+            audio: false,
+            video: {
+              facingMode: { exact: "environment" },
+              width: { ideal: 320 },
+              height: { ideal: 240 },
+              frameRate: { ideal: 24 },
+            },
+          });
+          if (active !== a) {
+            stream.getTracks().forEach((t) => t.stop());
+            return;
+          }
+          a.stream = stream;
+          let v = (a.video = document.createElement("video"));
+          v.muted = true;
+          v.playsInline = true;
+          v.srcObject = stream;
+          await v.play();
+          if (active !== a) return;
+          const canvas = document.createElement("canvas");
+          canvas.width = canvas.height = 10;
+          const ctx = canvas.getContext("2d", { willReadFrequently: true });
+          const rows = [];
+          let start = null,
+            lastFrame = -1,
+            missing = 0;
+          clearTimeout(a.timer);
+          a.timer = setTimeout(() => {
+            if (active === a)
+              cancelScan("No steady sample. Check daylight and lens coverage.");
+          }, 55000);
+          function frame() {
+            if (active !== a) return;
+            a.frame = requestAnimationFrame(frame);
+            if (!v.videoWidth || v.currentTime === lastFrame) return;
+            lastFrame = v.currentTime;
+            ctx.drawImage(
+              v,
+              v.videoWidth * 0.3,
+              v.videoHeight * 0.3,
+              v.videoWidth * 0.4,
+              v.videoHeight * 0.4,
+              0,
+              0,
+              10,
+              10,
+            );
+            let rgb = ctx.getImageData(0, 0, 10, 10).data,
+              r = 0,
+              g = 0,
+              b = 0;
+            for (let i = 0; i < 400; i += 4) {
+              r += rgb[i];
+              g += rgb[i + 1];
+              b += rgb[i + 2];
+            }
+            r /= 100;
+            g /= 100;
+            b /= 100;
+            if (r < 35 || r < g * 1.18 || r < b * 1.2) {
+              if (++missing >= 3) {
+                start = null;
+                rows.length = 0;
+                $("elapsed").value = 0;
+                $("signal").textContent =
+                  "Camera active · cover the rear lens in bright daylight.";
+              }
+              return;
+            }
+            missing = 0;
+            if (start === null) start = lastFrame;
+            let t = lastFrame - start;
+            if (t < 2) {
+              $("signal").textContent = "Camera active · settling exposure…";
+              return;
+            }
+            t -= 2;
+            rows.push([t, r, g]);
+            $("elapsed").value = (t / 30) * 100;
+            $("signal").textContent =
+              "Camera active · hold still · " +
+              Math.max(0, Math.ceil(30 - t)) +
+              " s left";
+            if (t >= 30) {
+              let bpm = optical(rows);
+              if (!bpm)
+                return cancelScan(
+                  "Unclear optical signal. No estimate. Try steadier light or use a monitor.",
+                );
+              finish(a, bpm, camHrv(rows, bpm));
+            }
+          }
+          frame();
+        } catch (e) {
+          if (active === a)
+            cancelScan(
+              "Rear camera unavailable or permission declined. Use HTTPS on a supported phone.",
+            );
+        }
+      };
+      function decodeRR(d) {
+        const flags = d.getUint8(0);
+        if (flags & 4 && !(flags & 2)) throw Error("Check sensor contact.");
+        if (!(flags & 16)) return [];
+        let offset = 1 + (flags & 1 ? 2 : 1) + (flags & 8 ? 2 : 0),
+          rr = [];
+        if (offset >= d.byteLength || (d.byteLength - offset) % 2)
+          throw Error("Incomplete interval data.");
+        for (; offset < d.byteLength; offset += 2)
+          rr.push((d.getUint16(offset, true) * 1000) / 1024);
+        return rr;
+      }
+      function rrMetrics(v) {
+        if (
+          v.length < 35 ||
+          v.some(
+            (x, i) =>
+              x < 330 ||
+              x > 1500 ||
+              (i && Math.abs(x - v[i - 1]) > v[i - 1] * 0.25),
+          )
+        )
+          return null;
+        const rmssd = Math.sqrt(
+          mean(v.slice(1).map((x, i) => (x - v[i]) ** 2)),
+        );
+        return rmssd >= 1
+          ? { bpm: 60000 / mean(v), hrv: Math.round(rmssd * 10) / 10 }
+          : null;
+      }
+      $("ble").onclick = async () => {
+        if (!navigator.bluetooth) {
+          $("signal").textContent =
+            "Web Bluetooth is unavailable. Try Chrome on Android over HTTPS.";
+          return;
+        }
+        const a = begin("Select a heart monitor that transmits RR intervals.");
+        if (!a) return;
+        try {
+          const dev = await navigator.bluetooth.requestDevice({
+            filters: [{ services: ["heart_rate"] }],
+          });
+          if (active !== a) return;
+          a.device = dev;
+          a.lost = () => {
+            if (active === a)
+              cancelScan("Monitor disconnected. No reading saved.");
+          };
+          dev.addEventListener("gattserverdisconnected", a.lost);
+          let server = await dev.gatt.connect();
+          if (active !== a) {
+            server.disconnect();
+            return;
+          }
+          const service = await server.getPrimaryService("heart_rate"),
+            ch = await service.getCharacteristic("heart_rate_measurement");
+          if (active !== a) return;
+          a.ch = ch;
+          let rr = [],
+            sum = 0,
+            first = 0,
+            last = performance.now();
+          a.listen = (e) => {
+            if (active !== a) return;
+            try {
+              const part = decodeRR(e.target.value);
+              if (!part.length) return;
+              let now = performance.now();
+              if (!rr.length) first = now;
+              last = now;
+              for (let x of part) {
+                rr.push(x);
+                sum += x;
+              }
+              $("elapsed").value = sum / 600;
+              $("signal").textContent =
+                "Monitor connected · " +
+                rr.length +
+                " intervals · " +
+                Math.floor(sum / 1000) +
+                " s";
+              if (sum >= 60000) {
+                let m = rrMetrics(rr);
+                if (!m || Math.abs(now - first - sum) > 5000)
+                  return cancelScan(
+                    "Intervals inconsistent or outside scan limits. No estimate. Check sensor fit.",
+                  );
+                finish(a, m.bpm, m.hrv);
+              }
+            } catch (e) {
+              cancelScan("Invalid sensor data. Check fit and retry.");
+            }
+          };
+          ch.addEventListener("characteristicvaluechanged", a.listen);
+          await ch.startNotifications();
+          if (active !== a) return;
+          clearTimeout(a.timer);
+          $("signal").textContent = "Waiting for beat intervals…";
+          a.tick = setInterval(() => {
+            if (performance.now() - last > 9000)
+              cancelScan(
+                "No recent beat intervals. Check that the device supports RR.",
+              );
+          }, 1000);
+          a.timer = setTimeout(
+            () => cancelScan("Incomplete interval sample."),
+            80000,
+          );
+        } catch {
+          if (active === a)
+            cancelScan("Connection cancelled or unsupported monitor.");
+        }
+      };
+      renderPulse();
+      $("jump").onclick = () => $("lab").scrollIntoView();
+      $("boot").hidden = true;
+      resume();
+/* ===== Healthbuddy 3.1 · Guardian + stress + sleep + keep-alive upgrades ===== */
+db.guard ??= { enabled: false, auto: true, wake: true, hum: true };
 
-      <div class="gp-signoff">
-        <div class="sign-box">
-          <div class="lbl">Quality & Qty checked by</div>
-          <div class="sign-line">Signature</div>
-        </div>
-        <div class="sign-box">
-          <div class="lbl">Production Supervisor</div>
-          <div class="name" id="outSupervisor">&nbsp;</div>
-          <div class="sign-line">Signature &amp; Company Seal</div>
-        </div>
-      </div>
-
-      <div class="gp-footer">
-        <div class="quote-title">Manufacturing for a Greener Tomorrow</div>
-        <div class="quote-body">Our PI duct solutions reduce energy loss by up to 30%, helping buildings across the UAE breathe cleaner and operate smarter.</div>
-      </div>
-      <div class="gp-links">
-        alkanzuae.com &nbsp;·&nbsp; Raw Material Calculator — Prodify:
-        <a href="https://prodify193.github.io/hvac-calculator/">prodify193.github.io/hvac-calculator</a>
-      </div>
-    </div>
-  </div>
-
-</div>
-
-<script>
-// ---------- helpers ----------
-function pad(n){return n.toString().padStart(2,'0');}
-
-function todayISO(){
-  const d = new Date();
-  return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const RTCFG = {
+  iceServers: [
+    { urls: ["stun:stun.l.google.com:19302", "stun:stun.l.google.com:19301"] },
+    {
+      urls: ["turn:openrelay.metered.ca:80", "turn:openrelay.metered.ca:443"],
+      username: "openrelayproject",
+      credential: "openrelayproject",
+    },
+    {
+      urls: "turn:openrelay.metered.ca:443?transport=tcp",
+      username: "openrelayproject",
+      credential: "openrelayproject",
+    },
+  ],
+};
+function hid(code) {
+  let h = 5381;
+  const s = "hbz|" + code;
+  for (let i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) >>> 0;
+  return "hbz" + h.toString(36);
 }
-function autoPassNo(){
-  const d = new Date();
-  return 'AK-GP-'+d.getFullYear()+pad(d.getMonth()+1)+pad(d.getDate())+'-'+pad(d.getHours())+pad(d.getMinutes());
+function getPass() {
+  try {
+    if (db.pass) return atob(db.pass);
+  } catch (e) {}
+  return "GODBLESSYOU";
 }
-function fmtDateDisplay(iso){
-  if(!iso) return '—';
-  const [y,m,d] = iso.split('-');
-  return d+'/'+m+'/'+y;
+const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+
+/* ---- Body-profile calories (automatic estimate when no manual rate is set) ---- */
+function autoRate() {
+  const h = db.height,
+    w = db.weight;
+  if (!(h > 60 && w > 2)) return null;
+  return +(((h * 0.414) / 100) * w * 0.53).toFixed(1);
 }
-function fmtTimeDisplay(t){
-  if(!t) return '—';
-  let [h,m] = t.split(':').map(Number);
-  const ap = h>=12 ? 'PM':'AM';
-  let h12 = h%12; if(h12===0) h12=12;
-  return pad(h12)+':'+pad(m)+' '+ap;
+function kcalToday() {
+  const r = db.rate || autoRate();
+  return r ? Math.round((data().steps * r) / 1000) : null;
 }
-function minutesToHM(mins){
-  const h = Math.floor(mins/60);
-  const m = Math.round(mins%60);
-  if(h<=0) return m+' min';
-  return h+' hr '+pad(m)+' min';
+$("setBody").onclick = () => {
+  if (!$("weight").reportValidity() || !$("height").reportValidity())
+    return toast("Check weight and height");
+  db.weight = +$("weight").value;
+  db.height = +$("height").value;
+  persist();
+  paint();
+  toast("Saved — calories now estimated from steps");
+};
+$("weight").value = db.weight || "";
+$("height").value = db.height || "";
+
+/* ---- Ambient motion: restlessness + sleep estimation (algorithmic) ---- */
+const amb = { fast: 0, slow: 0, buf: [] };
+function ambient(e) {
+  const g = e.accelerationIncludingGravity;
+  if (!g || ![g.x, g.y, g.z].every(Number.isFinite)) return;
+  const x = Math.hypot(g.x, g.y, g.z);
+  if (x < 1) return;
+  amb.fast += 0.25 * (x - amb.fast);
+  amb.slow += 0.02 * (x - amb.slow);
+}
+function restlessInstant() {
+  return clamp((Math.abs(amb.fast - amb.slow) - 0.1) / 0.8, 0, 1);
+}
+function restlessLevel() {
+  const now = performance.now();
+  amb.buf = amb.buf.filter((p) => now - p.t < 120000);
+  return amb.buf.length > 8
+    ? amb.buf.reduce((s, p) => s + p.v, 0) / amb.buf.length
+    : null;
+}
+function ambSample() {
+  amb.buf.push({ t: performance.now(), v: restlessInstant() });
+  if (amb.buf.length > 60) amb.buf.shift();
 }
 
-// ---------- item rows ----------
-const itemRowsEl = document.getElementById('itemRows');
-let rowCount = 0;
-
-function addItemRow(tag='', desc='', qty='', quality='pass'){
-  rowCount++;
-  const row = document.createElement('div');
-  row.className = 'item-row';
-  row.innerHTML = `
-    <input type="text" class="tagInput" value="${tag}" placeholder="TAG-${rowCount}">
-    <input type="text" class="descInput" value="${desc}" placeholder="e.g. Rectangular duct 600x400">
-    <input type="number" class="qtyInput" value="${qty}" min="0" placeholder="0">
-    <select class="qualInput">
-      <option value="pass" ${quality==='pass'?'selected':''}>Pass</option>
-      <option value="damaged" ${quality==='damaged'?'selected':''}>Damaged</option>
-      <option value="reject" ${quality==='reject'?'selected':''}>Reject</option>
-    </select>
-    <button type="button" title="Remove row">×</button>
-  `;
-  row.querySelector('button').addEventListener('click', ()=>{
-    row.remove();
-  });
-  itemRowsEl.appendChild(row);
+/* ---- Sleep auto-estimate: night-time stillness while the page stays open ---- */
+const sleepMon = { segs: [], start: null, active: 0, wakes: 0 };
+function sleepTick() {
+  try {
+    const d = new Date(),
+      h = d.getHours();
+    if (h >= 8 && h < 21) {
+      if (sleepMon.segs.length || sleepMon.start) sleepSave(d);
+      return;
+    }
+    const q = restlessInstant() < 0.14,
+      now = Date.now();
+    if (q) {
+      if (!sleepMon.start) sleepMon.start = now;
+      sleepMon.active = 0;
+    } else if (sleepMon.start) {
+      sleepMon.active += 30;
+      if (sleepMon.active >= 180) {
+        const mins = Math.round((now - sleepMon.start) / 60000);
+        if (mins >= 25) sleepMon.segs.push(mins);
+        sleepMon.wakes++;
+        sleepMon.start = null;
+        sleepMon.active = 0;
+      }
+    }
+  } catch (e) {}
 }
-document.getElementById('addRowBtn').addEventListener('click', ()=>addItemRow());
-// seed with 3 blank rows
-addItemRow(); addItemRow(); addItemRow();
-
-// ---------- ETA calc (live) ----------
-function computeETA(){
-  const dist = parseFloat(document.getElementById('distance').value);
-  const speed = parseFloat(document.getElementById('avgSpeed').value) || 60;
-  const buffer = parseFloat(document.getElementById('buffer').value) || 0;
-  const dispatch = document.getElementById('dispatchTime').value;
-
-  if(!dist || dist<=0){
-    document.getElementById('etaCalc').innerHTML = 'Enter distance and dispatch time to calculate the estimated arrival.';
-    return {travelMins:null, arrival:null};
+function sleepSave() {
+  const mins =
+    sleepMon.segs.reduce((a, b) => a + b, 0) +
+    (sleepMon.start ? Math.round((Date.now() - sleepMon.start) / 60000) : 0);
+  sleepMon.segs = [];
+  sleepMon.start = null;
+  sleepMon.wakes = 0;
+  if (mins >= 120) {
+    data().autoSleep = { mins, wakes: sleepMon.wakes, at: Date.now() };
+    persist();
+    renderSleep();
   }
-  const travelMins = (dist/speed)*60 + buffer;
+}
+function renderSleep() {
+  const el = $("sleepAuto"),
+    a = db.days[today()] || {};
+  if (!el) return;
+  el.textContent = a.autoSleep
+    ? "Auto estimate last night: " +
+      Math.floor(a.autoSleep.mins / 60) +
+      " h " +
+      (a.autoSleep.mins % 60) +
+      " min · " +
+      a.autoSleep.wakes +
+      " wake-ups (phone-stillness method; works while the page stays open on the charger)."
+    : "Auto estimate: none yet — keep this page open overnight on the charger and it measures stillness by itself.";
+}
+setInterval(sleepTick, 30000);
 
-  let arrivalStr = '—';
-  if(dispatch){
-    const [h,m] = dispatch.split(':').map(Number);
+/* ---- Camera HRV: beat-to-beat intervals from the fingertip signal ---- */
+function camHrv(rows, bpm) {
+  try {
+    const n = rows.length;
+    if (n < 400) return null;
+    const ts = rows.map((r) => r[0]),
+      v = rows.map((r) => r[1]);
+    const dts = [];
+    for (let i = 1; i < n; i++) dts.push(ts[i] - ts[i - 1]);
+    const dt = median(dts);
+    if (!(dt > 0.02 && dt < 0.2)) return null;
+    const fs = 1 / dt;
+    const sm = v.map((x, i) => (v[Math.max(0, i - 1)] + x + v[Math.min(n - 1, i + 1)]) / 3);
+    const m = mean(sm);
+    const y = sm.map((x) => x - m);
+    const sd = Math.sqrt(mean(y.map((x) => x * x)));
+    if (sd < m * 0.003 || sd > m * 0.12) return null;
+    const thr = sd * 0.4,
+      minGap = Math.max(2, Math.round(fs * 0.32));
+    const pk = (sig) => {
+      const o = [];
+      let l = -9;
+      for (let i = 1; i < n - 1; i++) {
+        if (sig[i] > thr && sig[i] >= sig[i - 1] && sig[i] > sig[i + 1] && i - l >= minGap) {
+          o.push(i);
+          l = i;
+        }
+      }
+      return o;
+    };
+    let best = null;
+    for (const sig of [y, y.map((x) => -x)]) {
+      const pks = pk(sig),
+        rr = [];
+      for (let i = 1; i < pks.length; i++) {
+        const r = (pks[i] - pks[i - 1]) * dt * 1000;
+        if (r > 300 && r < 1500) rr.push(r);
+      }
+      if (rr.length < 20) continue;
+      const clean = rr.filter((x, i) => i === 0 || Math.abs(x - rr[i - 1]) <= rr[i - 1] * 0.25);
+      if (clean.length < 20) continue;
+      const mm = mean(clean),
+        bpmC = 60000 / mm;
+      if (Math.abs(bpmC - bpm) > 12) continue;
+      const rmssd = Math.sqrt(mean(clean.slice(1).map((x, i) => (x - clean[i]) ** 2)));
+      const cv = rmssd / mm;
+      if (!best || cv < best.cv) best = { rmssd, cv };
+    }
+    return best && best.cv <= 0.3 ? Math.round(best.rmssd * 10) / 10 : null;
+  } catch (e) {
+    return null;
+  }
+}
+
+/* ---- Stress model: pulse + HRV + restlessness vs personal baseline ---- */
+function stressModel(p) {
+  const hist = readings()
+    .filter((x) => x.kind === p.kind && x.date < p.date)
+    .slice(-28);
+  const bpmRef = hist.length >= 5 ? median(hist.map((x) => x.bpm)) : null;
+  const hrvRef = hist.length >= 5 ? median(hist.filter((x) => x.hrv).map((x) => x.hrv)) : null;
+  const factors = [];
+  let score = 30,
+    conf = 0.25;
+  if (p.hrv && hrvRef) {
+    const d = (hrvRef - p.hrv) / Math.max(8, hrvRef * 0.35);
+    score += clamp(-d * 35, -20, 45);
+    conf += 0.3;
+    factors.push(
+      "HRV " + p.hrv + " ms vs your " + Math.round(hrvRef) + " ms baseline" +
+        (d > 0.15 ? " — below your usual" : d < -0.15 ? " — above your usual" : ""),
+    );
+  } else
+    factors.push(
+      p.hrv
+        ? "HRV saved — a few more days build your personal baseline"
+        : "HRV unavailable this reading (hold the lens steady, or use a monitor)",
+    );
+  if (p.bpm && bpmRef) {
+    const d = (p.bpm - bpmRef) / Math.max(4, bpmRef * 0.12);
+    score += clamp(d * 30, -15, 40);
+    conf += 0.2;
+    factors.push("Pulse " + p.bpm + " vs your " + Math.round(bpmRef) + " bpm baseline");
+  } else if (p.bpm) factors.push("Pulse " + p.bpm + " bpm — baseline needs ~5 saved days");
+  const rl = restlessLevel();
+  if (rl != null) {
+    score += clamp(rl * 30, 0, 25);
+    conf += 0.15;
+    factors.push("Movement restlessness " + Math.round(rl * 100) + "% (last 2 min)");
+  }
+  const age = (Date.now() - p.time) / 3600000;
+  if (age > 24) {
+    conf = Math.max(0.15, conf - 0.2);
+    factors.push("Reading is " + Math.round(age) + " h old — rescan for a live estimate");
+  }
+  score = clamp(Math.round(score), 0, 100);
+  const word = score < 25 ? "Calm" : score < 45 ? "Mild" : score < 65 ? "Elevated" : "High";
+  return { score, word, conf: Math.min(0.95, conf), factors };
+}
+function noteEl(s) {
+  const p = document.createElement("p");
+  p.className = "note";
+  p.textContent = s;
+  return p;
+}
+function renderStress() {
+  const h = readings(),
+    p = h[h.length - 1],
+    big = $("stressBig"),
+    body = $("stressBody");
+  if (!big || !body) return;
+  body.replaceChildren();
+  if (!p) {
+    big.textContent = "Scan first";
+    body.append(
+      noteEl(
+        "Take a resting pulse reading — stress is then estimated from your pulse, beat variability (HRV) and movement, never from questionnaires.",
+      ),
+    );
+    return;
+  }
+  const m = stressModel(p);
+  big.textContent = m.score + " · " + m.word + " · " + Math.round(m.conf * 100) + "% conf.";
+  body.append(
+    noteEl(
+      "From your saved reading at " +
+        new Date(p.time).toLocaleTimeString() +
+        " — a wellness signal, not a medical or emotional diagnosis.",
+    ),
+  );
+  const ul = document.createElement("ul");
+  ul.style.cssText = "font-size:14px;margin:8px 0;padding-left:20px;color:#50695f";
+  m.factors.forEach((f) => {
+    const li = document.createElement("li");
+    li.textContent = f;
+    ul.append(li);
+  });
+  body.append(ul);
+  db.stressLog = (db.stressLog || [])
+    .filter((x) => x.d !== today())
+    .concat({ d: today(), s: m.score, w: m.word, t: Date.now() })
+    .slice(-30);
+  persist();
+  const days = Array.from({ length: 7 }, (_, i) => {
     const d = new Date();
-    d.setHours(h,m,0,0);
-    d.setMinutes(d.getMinutes()+travelMins);
-    arrivalStr = fmtTimeDisplay(pad(d.getHours())+':'+pad(d.getMinutes()));
-  }
-
-  document.getElementById('etaCalc').innerHTML =
-    `Estimated travel time: <b>${minutesToHM(travelMins)}</b><br>` +
-    (dispatch ? `Estimated arrival: <b>${arrivalStr}</b>` : `Set dispatch time to see estimated arrival.`);
-
-  return {travelMins, arrival: arrivalStr};
-}
-['distance','avgSpeed','buffer','dispatchTime'].forEach(id=>{
-  document.getElementById(id).addEventListener('input', computeETA);
-});
-
-// ---------- generate pass ----------
-function generatePass(){
-  const passNo = document.getElementById('passNo').value.trim() || autoPassNo();
-  const dateVal = document.getElementById('passDate').value || todayISO();
-
-  document.getElementById('outPassNo').textContent = passNo;
-  document.getElementById('outDate').textContent = fmtDateDisplay(dateVal);
-
-  document.getElementById('outProject').textContent = document.getElementById('projectName').value || '—';
-  document.getElementById('outSite').textContent = document.getElementById('clientSite').value || '—';
-  document.getElementById('outEmirate').textContent = document.getElementById('emirate').value || '—';
-
-  document.getElementById('outVehName').textContent = document.getElementById('vehicleName').value || '—';
-  document.getElementById('outVehNo').textContent = document.getElementById('vehicleNo').value || '—';
-  document.getElementById('outDriver').textContent = document.getElementById('driverName').value || '—';
-
-  const dist = document.getElementById('distance').value;
-  const speed = document.getElementById('avgSpeed').value || 60;
-  const dispatch = document.getElementById('dispatchTime').value;
-  const {travelMins, arrival} = computeETA();
-
-  document.getElementById('outDistance').textContent = dist ? dist+' km' : '—';
-  document.getElementById('outDispatch').textContent = dispatch ? fmtTimeDisplay(dispatch) : '—';
-  document.getElementById('outSpeed').textContent = speed+' km/h';
-  document.getElementById('outTravelTime').textContent = travelMins ? minutesToHM(travelMins) : '—';
-  document.getElementById('outArrival').textContent = (dispatch && travelMins) ? arrival : '—';
-
-  // items
-  const tbody = document.getElementById('outItems');
-  tbody.innerHTML = '';
-  const qcLabels = {pass:['Pass','pass'], damaged:['Damaged','damaged'], reject:['Reject','reject']};
-  let sumQty = 0;
-  let anyItems = false;
-  document.querySelectorAll('.item-row').forEach(row=>{
-    const tag = row.querySelector('.tagInput').value.trim();
-    const desc = row.querySelector('.descInput').value.trim();
-    const qty = row.querySelector('.qtyInput').value.trim();
-    const qual = row.querySelector('.qualInput').value;
-    if(tag || desc || qty){
-      anyItems = true;
-      if(qty) sumQty += parseFloat(qty) || 0;
-      const [qlabel, qclass] = qcLabels[qual];
-      const tr = document.createElement('tr');
-      tr.innerHTML = `<td>${tag||'—'}</td><td>${desc||'—'}</td><td>${qty||'—'}</td><td><span class="qc-pill ${qclass}">${qlabel}</span></td>`;
-      tbody.appendChild(tr);
-    }
+    d.setDate(d.getDate() + i - 6);
+    const k = today(d);
+    return [d.toLocaleDateString("en", { weekday: "short" }), (db.stressLog.find((x) => x.d === k) || {}).s];
   });
-  if(!anyItems){
-    tbody.innerHTML = '<tr><td colspan="4" style="text-align:center;color:#5c6b78;">No items entered</td></tr>';
-  }
-
-  const totalPcsVal = document.getElementById('totalPcs').value;
-  document.getElementById('outSumQty').textContent = anyItems ? sumQty : '—';
-  document.getElementById('outTotalPcs').textContent = totalPcsVal || '—';
-  document.getElementById('outSupervisor').textContent = document.getElementById('supervisorName').value || '';
-
-  // quantity tally check
-  const qtyCheckEl = document.getElementById('outQtyCheck');
-  if(totalPcsVal && anyItems){
-    const totalNum = parseFloat(totalPcsVal);
-    if(totalNum === sumQty){
-      qtyCheckEl.className = 'qty-check ok';
-      qtyCheckEl.textContent = '✓ Quantity matches — sum of item qty equals total PCS on load ('+sumQty+').';
-    } else {
-      qtyCheckEl.className = 'qty-check bad';
-      qtyCheckEl.textContent = '⚠ Mismatch — item quantities sum to '+sumQty+', but total PCS on load is '+totalNum+'. Recheck before dispatch.';
+  const c = document.createElement("canvas");
+  c.width = 700;
+  c.height = 90;
+  c.style.width = "100%";
+  c.setAttribute("aria-label", "Stress score of the last 7 days");
+  const ctx = c.getContext("2d");
+  let px = 30;
+  days.forEach(([name, s]) => {
+    if (s != null) {
+      ctx.fillStyle = s < 25 ? "#69ac89" : s < 45 ? "#f2b36d" : s < 65 ? "#e2835f" : "#c65447";
+      ctx.fillRect(px, 80 - (s / 100) * 70, 60, (s / 100) * 70);
     }
-  } else {
-    qtyCheckEl.className = 'qty-check neutral';
-    qtyCheckEl.textContent = 'Enter item quantities and total PCS on load to check the tally.';
+    ctx.fillStyle = "#50695f";
+    ctx.font = "22px system-ui";
+    ctx.fillText(name, px + 14, 86);
+    px += 96;
+  });
+  body.append(c, noteEl("Last 7 days · 0 calm → 100 high (bars appear on measured days)."));
+  $("stressScan").textContent = "Measure again (30 s fingertip)";
+}
+$("stressScan").onclick = () => $("cam").click();
+
+/* ---- Guardian: passcode-gated live listening, both phones, peer-to-peer ---- */
+let gPeer = null,
+  gStream = null,
+  gConns = new Set(),
+  batNow = null;
+function guardOn() {
+  return !!(db.guard && db.guard.enabled);
+}
+function guardStatus(s) {
+  $("gStat").textContent = s;
+}
+function guardStart() {
+  if (!guardOn()) return;
+  if (typeof Peer === "undefined") {
+    guardStatus("Connection library could not load (offline or blocked). Retry when online.");
+    return;
   }
-
-  // quality & quantity verification boxes
-  const qtyBy = document.getElementById('qtyCheckedBy').value.trim();
-  const qualBy = document.getElementById('qualityCheckedBy').value.trim();
-  document.getElementById('outQtyBy').textContent = qtyBy || '—';
-  document.getElementById('outQualBy').textContent = qualBy || '—';
-  document.getElementById('outQtyBox').textContent = document.getElementById('qtyVerifiedCheck').checked ? '✓' : '';
-  document.getElementById('outQualBox').textContent = document.getElementById('qualityVerifiedCheck').checked ? '✓' : '';
-
-  const declEl = document.getElementById('outDeclaration');
-  if(document.getElementById('verifyCheck').checked){
-    declEl.style.display = 'block';
-    declEl.textContent = 'All the above-mentioned information — including item quantity and quality — is accurate and verified.';
-  } else {
-    declEl.style.display = 'none';
+  const code = ($("gcode").value || "").trim();
+  if (code.length < 4) {
+    guardStatus("Set a family code (4+ characters) and save it.");
+    return;
+  }
+  db.code = code;
+  persist();
+  guardStopPeer();
+  try {
+    gPeer = new Peer(hid(code), { config: RTCFG, debug: 0 });
+  } catch (e) {
+    guardStatus("Could not start connection.");
+    return;
+  }
+  guardStatus("Connecting to the family relay…");
+  gPeer.on("open", () => {
+    guardStatus("Guardian relay ready — while this page is open, family can connect.");
+    sendTele();
+  });
+  gPeer.on("connection", (c) => {
+    gConns.add(c);
+    c.on("open", () => {
+      try {
+        c.send({ t: "hello", tele: tele() });
+      } catch (e) {}
+    });
+    c.on("data", (d) => onKidData(d, c));
+    c.on("close", () => gConns.delete(c));
+    c.on("error", () => gConns.delete(c));
+  });
+  gPeer.on("call", (call) => {
+    ensureMic().then((ok) => {
+      try {
+        call.answer(ok ? gStream : new MediaStream());
+      } catch (e) {}
+      if (!ok) sendTele({ micDenied: true });
+    });
+  });
+  gPeer.on("disconnected", () => {
+    try {
+      gPeer.reconnect();
+    } catch (e) {}
+  });
+  gPeer.on("error", (e) => {
+    guardStatus(
+      e.type === "unavailable-id"
+        ? "Family code is in use by another device — change it slightly."
+        : "Network issue — it retries automatically.",
+    );
+  });
+}
+async function ensureMic() {
+  if (gStream && gStream.getAudioTracks().length) return true;
+  try {
+    gStream = await navigator.mediaDevices.getUserMedia({
+      audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true },
+      video: false,
+    });
+    guardStatus("Microphone live — family can listen now.");
+    sendTele({ micOn: true });
+    return true;
+  } catch (e) {
+    guardStatus("Microphone permission needed — tap “Test microphone” and choose Allow.");
+    return false;
   }
 }
-
-document.getElementById('generateBtn').addEventListener('click', generatePass);
-['totalPcs','qtyCheckedBy','qualityCheckedBy','qtyVerifiedCheck','qualityVerifiedCheck'].forEach(id=>{
-  document.getElementById(id).addEventListener('input', generatePass);
-  document.getElementById(id).addEventListener('change', generatePass);
-});
-document.getElementById('passDate').value = todayISO();
-document.getElementById('passNo').placeholder = autoPassNo();
-generatePass();
-
-// ---------- PDF export ----------
-document.getElementById('pdfBtn').addEventListener('click', ()=>{
-  generatePass();
-  const btn = document.getElementById('pdfBtn');
-  btn.disabled = true;
-  btn.textContent = 'Preparing PDF…';
-
-  const el = document.getElementById('passSheet');
-  const passNo = document.getElementById('outPassNo').textContent.replace(/[^a-zA-Z0-9-]/g,'_');
-
-  const opt = {
-    margin: [8,8,8,8],
-    filename: 'GatePass_'+passNo+'.pdf',
-    image: { type: 'jpeg', quality: 0.98 },
-    html2canvas: { scale: 2, useCORS: true },
-    jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+function guardStopPeer() {
+  try {
+    gPeer && gPeer.destroy();
+  } catch (e) {}
+  gPeer = null;
+  gConns.clear();
+}
+function guardStopAll() {
+  guardStopPeer();
+  if (gStream) {
+    gStream.getTracks().forEach((t) => t.stop());
+    gStream = null;
+  }
+  guardStatus(guardOn() ? "Guardian relay stopped." : "Guardian is off.");
+}
+function tele() {
+  const a = db.days[today()] || {};
+  return {
+    steps: a.steps || 0,
+    kcal: kcalToday(),
+    water: a.water || 0,
+    sleep: sleepText(a),
+    pulse: latestPulse(),
+    stress: db.stressLog ? db.stressLog[db.stressLog.length - 1] : null,
+    bat: batNow,
+    vis: !document.hidden,
+    at: Date.now(),
   };
-
-  html2pdf().set(opt).from(el).save().then(()=>{
-    btn.disabled = false;
-    btn.textContent = '⬇ Download as PDF';
-  }).catch(()=>{
-    btn.disabled = false;
-    btn.textContent = '⬇ Download as PDF';
+}
+function latestPulse() {
+  const h = readings(),
+    p = h[h.length - 1];
+  return p ? { bpm: p.bpm, hrv: p.hrv || null, kind: p.kind, at: p.time } : null;
+}
+function sleepText(a) {
+  if (a.bed && a.rise) return duration(a);
+  return a.autoSleep
+    ? Math.floor(a.autoSleep.mins / 60) + "h " + (a.autoSleep.mins % 60) + "m est."
+    : "unlogged";
+}
+function sendTele(extra) {
+  const m = Object.assign({ t: "tele", tele: tele() }, extra || {});
+  gConns.forEach((c) => {
+    if (c.open)
+      try {
+        c.send(m);
+      } catch (e) {}
   });
-});
-</script>
+}
+function onKidData(d, c) {
+  if (!d || typeof d !== "object") return;
+  if (d.t === "sos") sosAlert();
+  else if (d.t === "cmd" && d.cmd === "audio-on")
+    ensureMic().then((ok) => sendTele(ok ? { micOn: true } : { micDenied: true }));
+  else if (d.t === "cmd" && d.cmd === "audio-off") {
+    if (gStream) {
+      gStream.getTracks().forEach((t) => t.stop());
+      gStream = null;
+      guardStatus("Microphone released.");
+      sendTele({ micOn: false });
+    }
+  } else if (d.t === "ping")
+    try {
+      c.send({ t: "pong", tele: tele() });
+    } catch (e) {}
+}
+$("sos").onclick = () => {
+  let sent = false;
+  gConns.forEach((c) => {
+    if (c.open) {
+      try {
+        c.send({ t: "sos", at: Date.now() });
+      } catch (e) {}
+      sent = true;
+    }
+  });
+  toast(
+    sent
+      ? "Family alerted — they can listen and call you now."
+      : "Not connected — use “Please call me” or the phone number below.",
+  );
+};
 
-</body>
+/* ---- Parent side: live audio + live health dashboard ---- */
+let fPeer = null,
+  fCall = null,
+  fConn = null,
+  fStream = null,
+  fRetry = null,
+  fWant = false;
+function famStat(s) {
+  $("listenStat").textContent = s;
+}
+function famConnect() {
+  const code = ($("fcode").value || "").trim();
+  if (code.length < 4) return famStat("Enter the same family code as the buddy device.");
+  if (typeof Peer === "undefined") return famStat("Connection library unavailable — check internet.");
+  db.code = code;
+  persist();
+  fWant = true;
+  famStop(true);
+  famStat("Connecting to the buddy device…");
+  try {
+    fPeer = new Peer({ config: RTCFG, debug: 0 });
+  } catch (e) {
+    return famStat("Could not start connection.");
+  }
+  fPeer.on("open", () => {
+    fConn = fPeer.connect(hid(code), { reliable: true });
+    fCall = fPeer.call(hid(code), new MediaStream());
+    fCall.on("stream", (s) => {
+      fStream = s;
+      const au = $("remote");
+      au.srcObject = s;
+      au.play().catch(() => {});
+      famStat("Connected — live audio playing. Keep this page visible.");
+      $("listen").disabled = true;
+      $("listenStop").disabled = false;
+    });
+    fCall.on("close", famLost);
+    fCall.on("error", famLost);
+    fConn.on("open", () => famStat("Health link open — waiting for updates…"));
+    fConn.on("data", onFamData);
+    fConn.on("close", famLost);
+  });
+  fPeer.on("error", (e) =>
+    famStat(
+      e.type === "peer-unavailable"
+        ? "Buddy device not online — is its page open with Guardian enabled? Retrying…"
+        : "Network error — retrying…",
+    ),
+  );
+  clearTimeout(fRetry);
+  fRetry = setTimeout(() => {
+    if (fWant) famConnect();
+  }, 15000);
+}
+function famLost() {
+  if (!fWant) return;
+  famStat("Connection lost — retrying automatically…");
+  famStop(true);
+  clearTimeout(fRetry);
+  fRetry = setTimeout(() => {
+    if (fWant) famConnect();
+  }, 10000);
+}
+function famStop(quiet) {
+  fWant = false;
+  clearTimeout(fRetry);
+  fRetry = null;
+  try {
+    fCall && fCall.close();
+  } catch (e) {}
+  try {
+    fConn && fConn.close();
+  } catch (e) {}
+  try {
+    fPeer && fPeer.destroy();
+  } catch (e) {}
+  fPeer = fCall = fConn = null;
+  if (fStream) {
+    fStream.getTracks().forEach((t) => t.stop());
+    fStream = null;
+  }
+  if (!quiet) {
+    famStat("Stopped — the buddy microphone is released.");
+    $("listen").disabled = false;
+    $("listenStop").disabled = true;
+    $("remote").srcObject = null;
+  }
+}
+function onFamData(d) {
+  if (!d || typeof d !== "object") return;
+  if (d.t === "tele" || d.t === "hello" || d.t === "pong") renderBuddy(d.tele || {});
+  if (d.micDenied)
+    famStat(
+      "Buddy answered but its microphone permission is missing — open the buddy page once and tap “Test microphone”, then Allow.",
+    );
+}
+function renderBuddy(t) {
+  const dot = $("buddyDot");
+  dot.textContent = "● Online";
+  dot.style.color = "#1c7c53";
+  $("buddySeen").textContent =
+    "Last update " +
+    new Date(t.at || Date.now()).toLocaleTimeString() +
+    " · battery " +
+    (t.bat || "?") +
+    (t.vis ? "" : " · screen off");
+  const vals = $("buddyVals");
+  vals.replaceChildren();
+  const items = [
+    ["Steps today", t.steps != null ? Number(t.steps).toLocaleString("en-IN") : "–"],
+    ["Walking kcal", t.kcal != null ? t.kcal + " est." : "unset"],
+    ["Stress", t.stress ? t.stress.s + " · " + t.stress.w : "not measured"],
+    ["Pulse", t.pulse ? t.pulse.bpm + " bpm" + (t.pulse.hrv ? " · " + t.pulse.hrv + " ms" : "") : "no reading"],
+    ["Last night sleep", t.sleep || "–"],
+    ["Water", t.water != null ? t.water + " ml" : "–"],
+  ];
+  items.forEach(([k, v]) => {
+    const art = document.createElement("article"),
+      sm = document.createElement("small"),
+      b = document.createElement("b");
+    sm.textContent = k;
+    b.textContent = v;
+    art.append(sm, b);
+    vals.append(art);
+  });
+}
+function sosAlert() {
+  $("sosCard").hidden = false;
+  try {
+    navigator.vibrate && navigator.vibrate([300, 120, 300, 120, 600]);
+  } catch (e) {}
+  beep();
+  $("sosText").textContent =
+    "SOS from the buddy device at " +
+    new Date().toLocaleTimeString() +
+    ". You can listen live below or call now.";
+  $("sosCard").scrollIntoView({ block: "center" });
+}
+function beep() {
+  try {
+    const C = window.AudioContext || window.webkitAudioContext,
+      c = new C();
+    [0, 0.45, 0.9].forEach((o) => {
+      const osc = c.createOscillator(),
+        g = c.createGain();
+      osc.frequency.value = 880;
+      g.gain.value = 0.25;
+      osc.connect(g);
+      g.connect(c.destination);
+      osc.start(c.currentTime + o);
+      osc.stop(c.currentTime + o + 0.25);
+    });
+  } catch (e) {}
+}
+$("listen").onclick = famConnect;
+$("sosHide").onclick = () => ($("sosCard").hidden = true);
+$("listenStop").onclick = () => famStop(false);
+$("sosCall").onclick = () => $("ring").click();
+
+/* ---- Guardian console wiring ---- */
+$("gcode").value = db.code || "";
+$("fcode").value = db.code || "";
+$("gEn").checked = guardOn();
+$("gAuto").checked = !!(db.guard && db.guard.auto);
+$("gWake").checked = !(db.guard && db.guard.wake === false);
+$("gHum").checked = !!(db.guard && db.guard.hum);
+function updGuardFlags() {
+  db.guard = {
+    enabled: $("gEn").checked,
+    auto: $("gAuto").checked,
+    wake: $("gWake").checked,
+    hum: $("gHum").checked,
+  };
+  persist();
+  if (db.guard.hum) humStart();
+  else humStop();
+  if (db.guard.wake) ensureWake();
+  if (db.guard.enabled) {
+    if (!gPeer) guardStart();
+  } else guardStopAll();
+}
+["gEn", "gAuto", "gWake", "gHum"].forEach((id) => ($(id).onchange = updGuardFlags));
+$("gcode").onchange = () => {
+  const v = ($("gcode").value || "").trim();
+  if (v.length >= 4) {
+    db.code = v;
+    persist();
+    $("fcode").value = v;
+    if (guardOn()) guardStart();
+    guardStatus("Family code saved.");
+  } else guardStatus("Code must be at least 4 characters.");
+};
+$("gTest").onclick = async () => {
+  try {
+    const s = await navigator.mediaDevices.getUserMedia({ audio: true });
+    s.getTracks().forEach((t) => t.stop());
+    guardStatus("Microphone permission OK — live listening will work on this phone.");
+  } catch (e) {
+    guardStatus("Permission denied. Allow microphone for this site (address-bar 🔒 → Permissions) and retry.");
+  }
+};
+$("setPass").onclick = () => {
+  const v = ($("npass").value || "").trim();
+  if (v.length < 6) return toast("New passcode needs 6+ characters");
+  db.pass = btoa(v);
+  persist();
+  $("npass").value = "";
+  toast("Parent passcode updated.");
+};
+
+/* ---- Keep-alive: wake lock, silent keep-open hum, auto-resume ---- */
+let humCtx = null,
+  humOsc = null;
+function humStart() {
+  if (humCtx) return;
+  try {
+    const C = window.AudioContext || window.webkitAudioContext;
+    humCtx = new C();
+    humOsc = humCtx.createOscillator();
+    const g = humCtx.createGain();
+    humOsc.frequency.value = 52;
+    g.gain.value = 0.0018;
+    humOsc.connect(g);
+    g.connect(humCtx.destination);
+    humOsc.start();
+  } catch (e) {}
+}
+function humStop() {
+  try {
+    humOsc && humOsc.stop();
+  } catch (e) {}
+  try {
+    humCtx && humCtx.close();
+  } catch (e) {}
+  humCtx = humOsc = null;
+}
+async function ensureWake() {
+  if (db.guard && db.guard.wake === false) return;
+  try {
+    if (!lock || lock.released) {
+      lock = await navigator.wakeLock.request("screen");
+      lock.onrelease = () => {
+        lock = null;
+      };
+    }
+  } catch (e) {}
+}
+function guardResume() {
+  if (guardOn() && db.guard.auto) guardStart();
+  if (guardOn() && db.guard.hum) humStart();
+  ensureWake();
+}
+
+/* ---- Boot additions ---- */
+$("parent").title = "Parent view";
+renderSleep();
+renderStress();
+setInterval(() => {
+  if (gConns.size) sendTele();
+}, 30000);
+if (navigator.getBattery)
+  navigator.getBattery().then((b) => {
+    const up = () => {
+      batNow = Math.round(b.level * 100) + "%" + (b.charging ? " ⚡" : "");
+      sendTele();
+    };
+    up();
+    b.onlevelchange = up;
+    b.onchargingchange = up;
+  }).catch(() => {});
+document.addEventListener(
+  "pointerdown",
+  function firstTouch() {
+    document.removeEventListener("pointerdown", firstTouch);
+    ensureWake();
+    if (guardOn() && db.guard.hum) humStart();
+    window.addEventListener("devicemotion", ambient);
+    setInterval(ambSample, 5000);
+  },
+  { once: true },
+);
+window.addEventListener("pageshow", () => setTimeout(guardResume, 400));
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden) setTimeout(guardResume, 400);
+});
+window.addEventListener("beforeunload", (e) => {
+  if ((gPeer && (gPeer.open || gConns.size)) || gStream) {
+    e.preventDefault();
+    e.returnValue = "Guardian session is still active — close anyway?";
+    return e.returnValue;
+  }
+});
+
+    </script>
+  </body>
 </html>
